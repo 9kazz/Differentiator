@@ -1,0 +1,12 @@
+digraph Tree {
+	rankdir = TB;
+	node [shape = Mrecord, style = "filled",  fillcolor = red, color = darkred, width = 1, height = 1];
+	edge [color = "black"];
+
+	node_112 [label = " { 1 | type: NUM | 0x503000000070 | {<left> 0 | <right> 0}}", rank = 2, fillcolor = "#C0C0FF", color = darkblue]
+	node_160 [label = " { 13 ('x') | type: VAR | 0x5030000000a0 | {<left> 0 | <right> 0}}", rank = 2, fillcolor = "#ff83a0ff", color = "#a40e5eff"]
+	node_64 [label = " { + | type: OPER | 0x503000000040 | {<left> 0x503000000070 | <right> 0x5030000000a0}}", rank = 1, fillcolor = "#C0FFC0", color = darkgreen]
+	node_64: <left> -> node_112
+	node_64: <right> -> node_160
+
+}
