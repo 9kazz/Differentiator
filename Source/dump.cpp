@@ -13,7 +13,7 @@
 
 #define D_OPER(node)     node->data.oper
 #define D_NUM(node)      node->data.num
-#define D_VAR(node)      node->data.var->value
+#define D_VAR_VAL(node)  node->data.var->value
 #define D_VAR_NAME(node) node->data.var->name
 #define TYPE(node)       node->type
 #define LEFT(node)       node->left
@@ -82,39 +82,40 @@ TreeErr_t Print_Node_to_Graphviz(const TreeNode_t* node, FILE* output_file) {
 
     switch ( TYPE(node) )
     {
-    case OPER:
+    case TYPE_OPER:
         if ( Is_Leaf_Node( (TreeNode_t*) node) == IS_LEAF ) {
-        fprintf(output_file, "\tnode_%d [label = \" { %s | type: OPER | %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " BRIGHT_GREEN ", color = darkgreen]\n",   node, Oper_info_arr[ D_OPER(node) ].name,  node, node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: OPER | val: %s | ptr: %p | par: %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " BRIGHT_GREEN ", color = darkgreen]\n",   node, Oper_info_arr[ D_OPER(node) ].name,  node, PARENT(node), node_rank);
+        } else if ( RIGHT(node) == NULL && LEFT(node) != NULL) {
+            fprintf(output_file, "\tnode_%d [label = \" { type: OPER | val: %s | ptr: %p | par: %p | {<left> %p | <right> 0}}\", rank = %d, fillcolor = " BRIGHT_GREEN ", color = darkgreen]\n",   node, Oper_info_arr[ D_OPER(node) ].name, node, PARENT(node), LEFT(node), node_rank);
         } else {
-        fprintf(output_file, "\tnode_%d [label = \" { %s | type: OPER | %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " BRIGHT_GREEN ", color = darkgreen]\n", node, Oper_info_arr[ D_OPER(node) ].name, node, LEFT(node), RIGHT(node), node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: OPER | val: %s | ptr: %p | par: %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " BRIGHT_GREEN ", color = darkgreen]\n", node, Oper_info_arr[ D_OPER(node) ].name,  node, PARENT(node), LEFT(node), RIGHT(node), node_rank);
         }
         break;
     
-    case NUM:
+    case TYPE_NUM:
         if ( Is_Leaf_Node( (TreeNode_t*) node) == IS_LEAF ) {
-        fprintf(output_file, "\tnode_%d [label = \" { %lg | type: NUM | %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " BRIGHT_BLUE ", color = darkblue]\n",   node, D_NUM(node), node, node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: NUM | val: %lg | ptr: %p | par: %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " BRIGHT_BLUE ", color = darkblue]\n",   node, D_NUM(node), node, PARENT(node), node_rank);
         } else {
-        fprintf(output_file, "\tnode_%d [label = \" { %lg | type: NUM | %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " BRIGHT_BLUE ", color = darkblue]\n", node, D_NUM(node), node, LEFT(node), RIGHT(node), node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: NUM | val: %lg | ptr: %p | par: %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " BRIGHT_BLUE ", color = darkblue]\n", node, D_NUM(node), node, PARENT(node), LEFT(node), RIGHT(node), node_rank);
         }
         break;
     
-    case VAR:
+    case TYPE_VAR:
         if ( Is_Leaf_Node( (TreeNode_t*) node) == IS_LEAF ) {
-        fprintf(output_file, "\tnode_%d [label = \" { %lg ('%s') | type: VAR | %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " PASTEL_PINK ", color = " DARK_PINK "]\n",   node, D_VAR(node), D_VAR_NAME(node), node, node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: VAR | val: %lg ('%s') | ptr: %p | par: %p | {<left> 0 | <right> 0}}\", rank = %d, fillcolor = " PASTEL_PINK ", color = " DARK_PINK "]\n",   node, D_VAR_VAL(node), D_VAR_NAME(node), node, PARENT(node), node_rank);
         } else {
-        fprintf(output_file, "\tnode_%d [label = \" { %lg ('%s')| type: VAR | %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " PASTEL_PINK ", color = " DARK_PINK "]\n", node, D_VAR(node), D_VAR_NAME(node), node, LEFT(node), RIGHT(node), node_rank);
+            fprintf(output_file, "\tnode_%d [label = \" { type: VAR | val: %lg ('%s') | ptr: %p | par: %p | {<left> %p | <right> %p}}\", rank = %d, fillcolor = " PASTEL_PINK ", color = " DARK_PINK "]\n", node, D_VAR_VAL(node), D_VAR_NAME(node), node, LEFT(node), RIGHT(node), PARENT(node), node_rank);
         }
         break;
 
     default:
-        fprintf(output_file, "\tnode_%d [label = \"ERROR\", rank = %d]\n", node_rank);
         break;
     }
 
     if (node->left) {
-        fprintf(output_file, "\tnode_%d: <left> -> node_%d\n", node, node->left);
+        fprintf(output_file, "\tnode_%d: <left> -> node_%d [dir = both]\n", node, node->left);
     } if (node->right) {
-        fprintf(output_file, "\tnode_%d: <right> -> node_%d\n", node, node->right);
+        fprintf(output_file, "\tnode_%d: <right> -> node_%d [dir = both]\n", node, node->right);
     }
     
     --node_rank;

@@ -29,7 +29,7 @@ int skip_space(char* buffer, size_t size_of_buf, size_t cur_idx) {
     int count_of_space = 0;
 
     while( idx < size_of_buf &&
-           isspace( buffer[idx]) ) 
+           isspace(buffer[idx]) ) 
     {
         count_of_space++ ;
         idx++ ;

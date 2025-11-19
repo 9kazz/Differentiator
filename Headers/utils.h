@@ -51,4 +51,19 @@ const double EPSILON = 1e-10;
 #define IS_DBL_EQ_0(double_num)     \
     ( (double_num) > -EPSILON && (double_num) < EPSILON ) ? 1 : 0 
 
+#define DATA(node)       node->data
+#define D_OPER(node)     node->data.oper
+#define D_NUM(node)      node->data.num
+#define D_VAR(node)      node->data.var
+#define D_VAR_VAL(node)  node->data.var->value
+#define D_VAR_NAME(node) node->data.var->name
+#define TYPE(node)       node->type
+#define LEFT(node)       node->left
+#define RIGHT(node)      node->right
+#define PARENT(node)     node->parent
+#define ROOT(tree)       tree->root
+#define DISK(tree)       tree->disk
+#define DISK_BUF(tree)   tree->disk->buffer
+#define DISK_SIZE(tree)  tree->disk->size
+
 #endif

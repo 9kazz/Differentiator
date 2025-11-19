@@ -4,15 +4,24 @@
 #include <stdio.h>
 
 enum Operators {
-    ADD = 0,
-    SUB = 1
+    OP_ADD =  0,
+    OP_SUB =  1,
+    OP_MUL =  2,
+    OP_DIV =  3,
+    OP_SIN =  4,
+    OP_COS =  5,
+    OP_TAN =  6,
+    OP_SH  =  7,
+    OP_CH  =  8,
+    OP_EXP =  9,
+    OP_LN  = 10
 };
 
 enum Data_Type {
-    UNKNOWM_TYPE = 0,
-    OPER         = 1,
-    NUM          = 2,
-    VAR          = 3
+    TYPE_UNKNOWM = 0,
+    TYPE_OPER    = 1,
+    TYPE_NUM     = 2,
+    TYPE_VAR     = 3
 };
 
 enum Is_leaf_checking {
@@ -48,6 +57,7 @@ struct TreeNode_t {
     Data_Type   type;
     TreeNode_t* left;
     TreeNode_t* right;
+    TreeNode_t* parent;
 };
 
 struct Disk_t {
@@ -57,6 +67,7 @@ struct Disk_t {
 
 struct OperArr_t {
     char*     name;
+    char*     symbol;
     Operators code;
 };
 

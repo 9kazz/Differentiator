@@ -11,18 +11,7 @@
 #include "tree.h"
 #include "verify.h"
 #include "dump.h"
-
-#define DATA(node)      node->data
-#define D_OPER(node)    node->data.oper
-#define D_NUM(node)     node->data.num
-#define D_VAR(node)     node->data.var
-#define TYPE(node)      node->type
-#define LEFT(node)      node->left
-#define RIGHT(node)     node->right
-#define ROOT(tree)      tree->root
-#define DISK(tree)      tree->disk
-#define DISK_BUF(tree)  tree->disk->buffer
-#define DISK_SIZE(tree) tree->disk->size
+#include "differentiator.h"
 
 Tree_t* Create_Tree_from_disk(const char* input_file_name) {
     assert(input_file_name);
@@ -61,15 +50,19 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
         TreeNode_t* new_node = Node_Ctor_empty();
         (*cur_pos)++ ;
 
-        Data_Type type = UNKNOWM_TYPE;
-        char* data_str = Read_Node_Name_from_disk(cur_pos, disk_buf);
+        Data_Type type = TYPE_UNKNOWM;
+        char* data_str = Read_Node_Data_from_disk(cur_pos, disk_buf);
 
         DATA(new_node) = Identify_Data_type(data_str, &type);
         TYPE(new_node) = type;
 
-
         LEFT(new_node)  = Create_Node_from_disk(cur_pos, disk_buf);
+        if( LEFT(new_node) ) 
+            PARENT(LEFT(new_node)) = new_node;
+
         RIGHT(new_node) = Create_Node_from_disk(cur_pos, disk_buf);
+        if( RIGHT(new_node) )
+            PARENT(RIGHT(new_node)) = new_node;
         
         (*cur_pos)++ ;
 
@@ -79,6 +72,13 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
     else if ( Is_nil(*cur_pos, disk_buf) ) 
     {
         (*cur_pos) += NIL_LEN;
+        *cur_pos += skip_space(buffer, disk_size, *cur_pos);
+        return NULL;
+    }
+
+    else if (buffer[*cur_pos] == ')')
+    {
+        (*cur_pos)++ ;
         *cur_pos += skip_space(buffer, disk_size, *cur_pos);
         return NULL;
     }
@@ -96,10 +96,10 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
 
     for (size_t oper_arr_idx = 0; oper_arr_idx < OPER_COUNT; oper_arr_idx++ ) 
     {
-        if ( strcmp(Oper_info_arr[oper_arr_idx].name, data_str) == 0) 
+        if ( strcmp(Oper_info_arr[oper_arr_idx].symbol, data_str) == 0) 
         {
             found_value.oper = Oper_info_arr[oper_arr_idx].code; 
-            *type = OPER;
+            *type = TYPE_OPER;
             return found_value;
         }
     }
@@ -109,7 +109,7 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
         if ( strcmp(Var_info_arr[var_arr_idx].name, data_str) == 0) 
         {
             found_value.var = &Var_info_arr[var_arr_idx]; 
-            *type = VAR;
+            *type = TYPE_VAR;
             return found_value;
         }
     }
@@ -118,7 +118,7 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
     if ( ! IS_DBL_EQ_0(strtod_return) )
     {
         found_value.num = strtod_return;
-        *type = NUM;
+        *type = TYPE_NUM;
         return found_value;
     }
 
@@ -126,7 +126,7 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
         data_str[1] == '\0') 
     {
         found_value.num = 0;
-        *type = NUM;
+        *type = TYPE_NUM;
         return found_value;
     }
 
@@ -134,7 +134,7 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
     return found_value;
 }
 
-char* Read_Node_Name_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
+char* Read_Node_Data_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
     assert(cur_pos);
     assert(disk_buf);
     
@@ -147,7 +147,7 @@ char* Read_Node_Name_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
 
     size_t node_name_len = 0;
 
-    int sscanf_check = sscanf(start_of_str, " \"%*[^\"]\"%n", &node_name_len);
+    int sscanf_check = sscanf(start_of_str, " %*[^ ] %n", &node_name_len);
     // if (sscanf_check == EOF || sscanf_check == 0)
     //     fprintf(stderr, "Warning: sscanf returned %d in %s: %s:%d\n", sscanf_check, __func__, __FILE__, __LINE__);
 
@@ -155,7 +155,7 @@ char* Read_Node_Name_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
 
     *( buffer + (*cur_pos) - 1) = '\0';
 
-    return start_of_str + 1;
+    return start_of_str;
 }
 
 Disk_t* Create_tree_buf_from_disk(FILE* input_file) {
@@ -204,16 +204,16 @@ TreeErr_t Dump_Node_preorder(const TreeNode_t* node, FILE* output_file) {
 
     switch ( TYPE(node) )
     {
-    case OPER:
+    case TYPE_OPER:
         fprintf(output_file, "\"%d\"", D_OPER(node));
         break;
 
-    case NUM:
+    case TYPE_NUM:
         fprintf(output_file, "\"%lg\"", D_NUM(node));
         break;
 
-    case VAR:
-        fprintf(output_file, "\"%d\"", D_VAR(node));
+    case TYPE_VAR:
+        fprintf(output_file, "\"%d\"", D_VAR_NAME(node));
         break;
         
     default:

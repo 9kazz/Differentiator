@@ -14,7 +14,7 @@ enum is_nil {
 Tree_t*     Create_Tree_from_disk     (const char* input_file_name);
 
 TreeNode_t* Create_Node_from_disk     (size_t* cur_pos, Disk_t* buffer);
-char*       Read_Node_Name_from_disk  (size_t* cur_pos, Disk_t* buffer);
+char*       Read_Node_Data_from_disk  (size_t* cur_pos, Disk_t* buffer);
 NodeData_t  Identify_Data_type        (char* data_str, Data_Type* type);
 
 Disk_t*     Create_tree_buf_from_disk (FILE* input_file);
