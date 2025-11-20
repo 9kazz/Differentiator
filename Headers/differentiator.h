@@ -5,14 +5,16 @@
 
 #include "types.h"
 
-Tree_t*     Create_Derivated_Tree(Tree_t* tree);
+Tree_t*     Create_Derivated_Tree (Tree_t* tree);
 
-TreeNode_t* Derivation_func(TreeNode_t* node);
-TreeNode_t* Derivate_Operator(TreeNode_t* node);
+TreeNode_t* Derivation_func       (TreeNode_t* node);
+TreeNode_t* Derivate_Operator     (TreeNode_t* node);
 
-TreeNode_t* Sum_Derivate(TreeNode_t* node);
-TreeNode_t* Elementory_Derivate(TreeNode_t* node);
+TreeNode_t* Sum_Sub_Derivate      (TreeNode_t* node);
+TreeNode_t* Mul_Derivate          (TreeNode_t* node);
 
-double Calculate_Tree(TreeNode_t* node);
+TreeNode_t* Elementory_Derivate   (TreeNode_t* node);
+
+double      Calculate_Tree        (TreeNode_t* node);
 
 #endif

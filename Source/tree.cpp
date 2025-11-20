@@ -46,29 +46,37 @@ TreeNode_t* Node_Ctor(Data_Type type, TreeElem_t data, TreeNode_t* left_son, Tre
 
     SAFE_CALLOC(node, 1, TreeNode_t)
 
-    switch (type)
-    {
-    case TYPE_NUM:
-        D_NUM(node) = data.num;  
-        break;
+    // switch (type)
+    // {
+    // case TYPE_NUM:
+    //     D_NUM(node) = data.num;  
+    //     break;
         
-    case TYPE_OPER:
-        D_OPER(node) = data.oper;  
-        break;
+    // case TYPE_OPER:
+    //     D_OPER(node) = data.oper;  
+    //     break;
 
-    case TYPE_VAR:
-        D_VAR(node) = data.var;
+    // case TYPE_VAR:
+    //     D_VAR(node) = data.var;
+    //     break;
 
-    default:
-        memset( &DATA(node), 0, sizeof(DATA(node)) );
-        break;
-    }
-    
+    // default:
+    //     memset( &DATA(node), 0, sizeof(DATA(node)) );
+    //     break;
+    // }
+
+    DATA(node)   = data;
     TYPE(node)   = type;
 
     LEFT(node)   = left_son;
     RIGHT(node)  = right_son;
     PARENT(node) = NULL;
+
+    if ( LEFT(node) )
+        PARENT( LEFT(node) )  = node;
+
+    if ( RIGHT(node) )
+        PARENT( RIGHT(node) ) = node;
 
     return node;
 }
@@ -106,10 +114,17 @@ TreeErr_t Node_Dtor(TreeNode_t* node) {
 }
 
 TreeNode_t* Node_Copy(TreeNode_t* node) {
-    assert(node);
 
-    TreeNode_t* new_node = Node_Ctor( TYPE(node), DATA(node), LEFT(node), RIGHT(node));
-    PARENT(new_node) = PARENT(node);
+    if ( ! node)
+        return NULL; 
+
+    TreeNode_t* new_node = Node_Ctor( TYPE(node), DATA(node), Node_Copy(LEFT(node)), Node_Copy(RIGHT(node)) );
+
+    if ( LEFT(new_node) )
+        PARENT( LEFT(new_node) )  = new_node;
+
+    if ( RIGHT(new_node) )
+        PARENT( RIGHT(new_node) ) = new_node;
 
     return new_node;
 }
