@@ -74,7 +74,7 @@ TreeErr_t Print_Node_to_Graphviz(const TreeNode_t* node, FILE* output_file) {
     static int node_rank = 0;
     ++node_rank;
 
-    if (node->left){
+    if (node->left) {
         Print_Node_to_Graphviz(node->left, output_file);
     } if (node->right) {
         Print_Node_to_Graphviz(node->right, output_file);
@@ -186,6 +186,50 @@ TreeErr_t Dump_disk_buffer (char* disk_buffer, size_t cur_pos, size_t size_of_fi
     }
 
     fprintf(stdout, "\"\n");
+
+    return END_WITH_SUC;
+}
+
+TreeErr_t Dump_Tree_to_LaTeX(TreeNode_t* tree_root) {
+    assert(tree_root);
+
+    fprintf(Tex_Log, "\\documentclass{article}\n");
+    fprintf(Tex_Log, "\\usepackage{amsmath}\n");
+    fprintf(Tex_Log, "\\begin{document}\n");
+
+    Dump_Node_to_LaTeX(tree_root);
+
+    fprintf(Tex_Log, "\n\\end{document}\n");
+
+    return END_WITH_SUC;
+}
+
+TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
+    assert(node);
+
+    if ( LEFT(node) )
+        Dump_Node_to_LaTeX( LEFT(node) );
+
+    switch ( TYPE(node) )
+    {
+    case TYPE_NUM:
+        fprintf(Tex_Log, "%lg ", D_NUM(node));
+        break;
+
+    case TYPE_VAR:
+        fprintf(Tex_Log, "%s ", D_VAR_NAME(node));
+        break;
+
+    case TYPE_OPER:
+        fprintf(Tex_Log, "%s ", Oper_info_arr[ D_OPER(node) ].symbol );
+        break;        
+
+    default:
+        break;
+    }
+    
+    if ( RIGHT(node) )
+        Dump_Node_to_LaTeX( RIGHT(node) );
 
     return END_WITH_SUC;
 }

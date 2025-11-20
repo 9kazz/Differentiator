@@ -14,7 +14,8 @@ enum Operators {
     OP_SH  =  7,
     OP_CH  =  8,
     OP_EXP =  9,
-    OP_LN  = 10
+    OP_LN  = 10,
+    OP_POW = 11
 };
 
 enum Data_Type {

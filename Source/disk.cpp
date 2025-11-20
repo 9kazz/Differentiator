@@ -64,6 +64,7 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
         if( RIGHT(new_node) )
             PARENT(RIGHT(new_node)) = new_node;
         
+        *cur_pos += skip_space(buffer, disk_size, *cur_pos);
         (*cur_pos)++ ;
 
         return new_node;

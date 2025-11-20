@@ -15,7 +15,7 @@ Tree_t* Tree_Ctor(TreeNode_t* root) {
     ROOT(tree) = root;
     DISK(tree) = NULL;
     
-    ONDEBUG( DUMP_AFTER(tree) )
+    // ONDEBUG( DUMP_AFTER(tree) )
 
     return tree;
 }

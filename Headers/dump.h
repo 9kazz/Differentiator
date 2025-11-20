@@ -69,4 +69,7 @@ TreeErr_t Dump_Node_to_HTML     (const TreeNode_t* node, const char* image_file_
 TreeErr_t Dump_disk_buffer_html (char* disk_buffer, size_t cur_pos, size_t size_of_file);
 TreeErr_t Dump_disk_buffer      (char* disk_buffer, size_t cur_pos, size_t size_of_file);
 
+TreeErr_t Dump_Tree_to_LaTeX    (TreeNode_t* tree_root);
+TreeErr_t Dump_Node_to_LaTeX    (TreeNode_t* node);
+
 #endif

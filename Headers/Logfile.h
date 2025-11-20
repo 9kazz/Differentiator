@@ -4,5 +4,6 @@
 #include <stdio.h>
 
 extern FILE* Logfile;
+extern FILE* Tex_Log;
 
 #endif

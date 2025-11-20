@@ -13,9 +13,11 @@
 #include "differentiator.h"
 
 FILE* Logfile = fopen("Logfile.htm", "w");
+FILE* Tex_Log = fopen("LaTeX.tex",   "w");
 
 void Logfile_close(void) {
     fclose(Logfile);
+    fclose(Tex_Log);
 }
 
 int main() {
@@ -28,6 +30,7 @@ int main() {
 
     Tree_t* dif_tree = Create_Derivated_Tree(tree_from_disk);
     Graphic_Dump_Tree(dif_tree, "Derivated tree");
+    Dump_Tree_to_LaTeX( ROOT(dif_tree) );
 
     Tree_Dtor(dif_tree);
     Tree_Dtor(tree_from_disk);

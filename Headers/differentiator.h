@@ -10,8 +10,9 @@ Tree_t*     Create_Derivated_Tree (Tree_t* tree);
 TreeNode_t* Derivation_func       (TreeNode_t* node);
 TreeNode_t* Derivate_Operator     (TreeNode_t* node);
 
-TreeNode_t* Sum_Sub_Derivate      (TreeNode_t* node);
-TreeNode_t* Mul_Derivate          (TreeNode_t* node);
+TreeNode_t* Arifmetic_Derivate    (TreeNode_t* node);
+TreeNode_t* Power_Derivate        (TreeNode_t* node);
+TreeNode_t* Trigonometric_Derivate(TreeNode_t* node);
 
 TreeNode_t* Elementory_Derivate   (TreeNode_t* node);
 

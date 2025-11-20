@@ -14,11 +14,18 @@
 #include "differentiator.h"
 
 #define CTOR_ADD(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ADD}, left_son, right_son)
+#define CTOR_SUB(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SUB}, left_son, right_son)
 #define CTOR_MUL(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_MUL}, left_son, right_son)
+#define CTOR_DIV(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_DIV}, left_son, right_son)
+#define CTOR_POW(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_POW}, left_son, right_son)
+#define CTOR_SIN(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SIN}, left_son, NULL)
+#define CTOR_COS(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COS}, left_son, NULL)
 #define dif_L                          Derivation_func( LEFT(node)  )
 #define dif_R                          Derivation_func( RIGHT(node) )
 #define cpy_L                          Node_Copy( LEFT(node)  )
 #define cpy_R                          Node_Copy( RIGHT(node) )
+#define _neg_(expression)              CTOR_MUL( Node_Ctor(TYPE_NUM, (NodeData_t) {.num = -1}, NULL, NULL),  expression)           
+#define CTOR_CONST(number)             Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
 
 Tree_t* Create_Derivated_Tree(Tree_t* tree) {
     assert(tree);
@@ -32,8 +39,8 @@ TreeNode_t* Derivation_func(TreeNode_t* node) {
     if ( TYPE(node) != TYPE_OPER)
         return Elementory_Derivate(node);
 
-    else 
-       return Derivate_Operator(node);
+    else if ( TYPE(node) == TYPE_OPER) 
+        return Derivate_Operator(node);
 
     fprintf(stderr, "Derivation_func: unknown type\n");
     return NULL;
@@ -49,47 +56,89 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node) {
 
     switch ( D_OPER(node) )
     {
-    case OP_ADD: case OP_SUB:
-        return Sum_Sub_Derivate(node);
-    
-    case OP_MUL:
-        return Mul_Derivate(node);
+    case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
+        return Arifmetic_Derivate(node);
+
+    case OP_SIN: case OP_COS: case OP_TAN:
+        return Trigonometric_Derivate(node);
+
+    case OP_POW:
+        return Power_Derivate(node);
 
     default:
-        return NULL;
+        break;
     }
 
+    fprintf(stderr, "Derivate_operator: unknown operator\n");
     return NULL;
 }
 
-TreeNode_t* Sum_Sub_Derivate(TreeNode_t* node) {
+TreeNode_t* Arifmetic_Derivate(TreeNode_t* node) {
     assert(node);
 
-    TreeNode_t* dif_node = NULL;
+    switch ( D_OPER(node) )
+    {
+    case OP_ADD:
+        return CTOR_ADD(dif_L, dif_R);
 
-    TreeNode_t* node_left  = Derivation_func( LEFT(node)  );
-    TreeNode_t* node_right = Derivation_func( RIGHT(node) );
+    case OP_SUB:
+        return CTOR_SUB(dif_L, dif_R);
 
-    if ( D_OPER(node) == OP_ADD )
-        dif_node = Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ADD}, node_left, node_right);
+    case OP_MUL:
+        return CTOR_ADD( CTOR_MUL(dif_L, cpy_R), CTOR_MUL(cpy_L, dif_R) );
+        
+    case OP_DIV:
+        return CTOR_DIV( CTOR_SUB( CTOR_MUL(dif_L, cpy_R), 
+                                   CTOR_MUL(cpy_L, dif_R) ),
+                         CTOR_MUL(cpy_R, cpy_R) );
+    
+    default:
+        break;
+    }
 
-    else if ( D_OPER(node) == OP_SUB )
-        dif_node = Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SUB}, node_left, node_right);
-
-    return dif_node;
+    fprintf(stderr, "Arifmetic_Derivate: incorrect operator. Function need to get only arifmetic operators\n");
+    return NULL;
 }
 
+TreeNode_t* Power_Derivate(TreeNode_t* node) {
+    assert(node);
+fflush(Logfile);
+    if ( D_OPER(node) != OP_POW) {
+        fprintf(stderr, "Power_Derivation: node is not power operation\n");
+        return NULL;
+    }
 
+    if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
+        return CTOR_CONST(0);
 
-TreeNode_t* Mul_Derivate(TreeNode_t* node) {
+    else if ( TYPE( LEFT(node) ) != TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
+        return CTOR_MUL( CTOR_MUL( CTOR_POW( cpy_L, 
+                                             CTOR_SUB( cpy_R, 
+                                                       CTOR_CONST(1)) ),
+                                   dif_L ),
+                         cpy_R );
+                                    
+    fprintf(stderr, "Power_Derivate: incorrect arguments of operation\n");
+    return NULL;
+}
+
+TreeNode_t* Trigonometric_Derivate(TreeNode_t* node) {
     assert(node);
 
-    
+    switch ( D_OPER(node) )
+    {
+    case OP_SIN:
+        return CTOR_MUL( CTOR_COS(cpy_L), dif_L);
 
-    TreeNode_t* dif_node = CTOR_ADD( CTOR_MUL(dif_L, cpy_R), CTOR_MUL(cpy_L, dif_R) );
+    case OP_COS:
+        return CTOR_MUL( _neg_( CTOR_SIN(cpy_L) ), dif_L);
 
+    default:
+        break;
+    }
 
-    return dif_node;
+    fprintf(stderr, "Trigonometric_Derivate: incorrect operator. Function need to get only trigonometric operators\n");
+    return NULL;
 }
 
 TreeNode_t* Elementory_Derivate(TreeNode_t* node) {
@@ -143,6 +192,15 @@ double Calculate_Tree(TreeNode_t* node) {
         case OP_DIV:
             return num_1 / num_2;
 
+        case OP_SIN:
+            return sin(num_1);
+
+        case OP_COS:
+            return cos(num_1);
+
+        case OP_POW:
+            return pow(num_1, num_2);
+            
         default:
             fprintf(stderr, "Calculate_tree: unknown operator\n");
             break;
@@ -154,8 +212,15 @@ double Calculate_Tree(TreeNode_t* node) {
 }
 
 #undef CTOR_ADD
+#undef CTOR_SUB
 #undef CTOR_MUL
+#undef CTOR_DIV
+#undef CTOR_POW
+#undef CTOR_SIN
+#undef CTOR_COS
 #undef cpy_L
 #undef cpy_R
 #undef dif_L
 #undef dif_R
+#undef _neg_
+#undef CTOR_CONST
