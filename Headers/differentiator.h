@@ -13,6 +13,8 @@ TreeNode_t* Derivate_Operator     (TreeNode_t* node);
 TreeNode_t* Arifmetic_Derivate    (TreeNode_t* node);
 TreeNode_t* Power_Derivate        (TreeNode_t* node);
 TreeNode_t* Trigonometric_Derivate(TreeNode_t* node);
+TreeNode_t* Logarithmic_Derivate  (TreeNode_t* node);
+TreeNode_t* Exponent_Derivate     (TreeNode_t* node);
 
 TreeNode_t* Elementory_Derivate   (TreeNode_t* node);
 

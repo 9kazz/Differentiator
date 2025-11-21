@@ -23,8 +23,8 @@
 #define DISK_BUF(tree)   tree->disk->buffer
 #define DISK_SIZE(tree)  tree->disk->size
 
-TreeErr_t Graphic_Dump_Tree(const Tree_t* tree, const char* dump_info) {
-    assert(tree);
+TreeErr_t Graphic_Dump_Tree(const TreeNode_t* root, const char* dump_info) {
+    assert(root);
 
     static size_t dump_num = 1;
 
@@ -36,7 +36,7 @@ TreeErr_t Graphic_Dump_Tree(const Tree_t* tree, const char* dump_info) {
 
     SAFE_FOPEN(graphviz_file, "dump_files/graphviz.txt", "w")
 
-    Print_Tree_to_Graphviz(tree, graphviz_file);
+    Print_Tree_to_Graphviz(root, graphviz_file);
 
     fclose(graphviz_file);
 
@@ -44,15 +44,15 @@ TreeErr_t Graphic_Dump_Tree(const Tree_t* tree, const char* dump_info) {
 
     system(create_image_CMD);
 
-    Dump_Node_to_HTML(tree->root, image_name_str, dump_info);
+    Dump_Node_to_HTML(root, image_name_str, dump_info);
 
     ++dump_num;
 
     return END_WITH_SUC;
 }
 
-TreeErr_t Print_Tree_to_Graphviz(const Tree_t* tree, FILE* output_file) {
-    assert(tree);
+TreeErr_t Print_Tree_to_Graphviz(const TreeNode_t* root, FILE* output_file) {
+    assert(root);
     assert(output_file);
 
     fprintf(output_file, "digraph Tree {\n");
@@ -60,7 +60,7 @@ TreeErr_t Print_Tree_to_Graphviz(const Tree_t* tree, FILE* output_file) {
     fprintf(output_file, "\tnode [" SHAPE STYLE " fillcolor = red, color = darkred, width = 1, height = 1];\n");
     fprintf(output_file, "\tedge [color = \"black\"];\n\n");
 
-    Print_Node_to_Graphviz(tree->root, output_file);
+    Print_Node_to_Graphviz(root, output_file);
 
     fprintf(output_file, "\n}\n");
 
@@ -130,9 +130,6 @@ TreeErr_t Dump_Node_to_HTML(const TreeNode_t* node, const char* image_file_name,
     fprintf(Logfile, "\t<h2> Dump of tree (%s): </h2>\n", dump_info);
     fprintf(Logfile, "\t<h2> <span style = \"color: blue;\"> No critical errors </span></h2>\n");
 
-    fprintf(Logfile, "<h3>Preorder: ");
-    Dump_Node_preorder(node, Logfile);
-
     fprintf(Logfile, "\n<h3>Image:</h3>\n");
     fprintf(Logfile, "\t<img src = %s width = \"600\" height = \"600\">\n\n", image_file_name);
 
@@ -178,7 +175,7 @@ TreeErr_t Dump_disk_buffer (char* disk_buffer, size_t cur_pos, size_t size_of_fi
     }
 
     if (disk_buffer[cur_pos] == '\0') fprintf(stdout, T_RED "0" T_RESET);
-    else                          fprintf(stdout, T_YELLOW "%c" T_RESET, disk_buffer[cur_pos]);
+    else                          fprintf(stdout, T_BG_YELLOW "%c" T_BG_RESET, disk_buffer[cur_pos]);
     
     for (size_t pos = cur_pos + 1; pos < size_of_file; pos++) {
         if (disk_buffer[pos] == '\0') fprintf(stdout, T_RED "0" T_RESET);
@@ -207,8 +204,15 @@ TreeErr_t Dump_Tree_to_LaTeX(TreeNode_t* tree_root) {
 TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
     assert(node);
 
-    if ( LEFT(node) )
+    if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)
+        fprintf(Tex_Log, "\\frac ");
+
+    if ( LEFT(node) ) 
+    {
+        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "{ ");
         Dump_Node_to_LaTeX( LEFT(node) );
+        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "} ");
+    }
 
     switch ( TYPE(node) )
     {
@@ -221,7 +225,8 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
         break;
 
     case TYPE_OPER:
-        fprintf(Tex_Log, "%s ", Oper_info_arr[ D_OPER(node) ].symbol );
+        if (D_OPER(node) != OP_DIV)
+            fprintf(Tex_Log, "%s ", Oper_info_arr[ D_OPER(node) ].symbol );
         break;        
 
     default:
@@ -229,7 +234,11 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
     }
     
     if ( RIGHT(node) )
+    {
+        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "{ ");
         Dump_Node_to_LaTeX( RIGHT(node) );
+        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "} ");
+    }
 
     return END_WITH_SUC;
 }

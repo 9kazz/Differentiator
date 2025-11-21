@@ -37,3 +37,12 @@ int skip_space(char* buffer, size_t size_of_buf, size_t cur_idx) {
 
     return count_of_space;
 }
+
+
+ArgsCount Is_unary_oper(Operators oper_code) {
+
+    if (oper_code > OP_UNARY)
+        return ONE_ARG;
+
+    return TWO_ARG;
+}

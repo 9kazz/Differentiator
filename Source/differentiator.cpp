@@ -20,6 +20,8 @@
 #define CTOR_POW(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_POW}, left_son, right_son)
 #define CTOR_SIN(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SIN}, left_son, NULL)
 #define CTOR_COS(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COS}, left_son, NULL)
+#define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)     
+#define CTOR_EXP(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_EXP}, left_son, NULL)
 #define dif_L                          Derivation_func( LEFT(node)  )
 #define dif_R                          Derivation_func( RIGHT(node) )
 #define cpy_L                          Node_Copy( LEFT(node)  )
@@ -36,14 +38,22 @@ Tree_t* Create_Derivated_Tree(Tree_t* tree) {
 TreeNode_t* Derivation_func(TreeNode_t* node) {
     assert(node);
 
-    if ( TYPE(node) != TYPE_OPER)
-        return Elementory_Derivate(node);
+    TreeNode_t* new_node = node;
+
+    if ( TYPE(node) == TYPE_UNKNOWM) 
+    {
+        fprintf(stderr, "Derivation_func: unknown type\n");
+        return NULL;
+    }
+
+    else if ( TYPE(node) != TYPE_OPER)
+        new_node = Elementory_Derivate(node);
 
     else if ( TYPE(node) == TYPE_OPER) 
-        return Derivate_Operator(node);
+        new_node = Derivate_Operator(node);
 
-    fprintf(stderr, "Derivation_func: unknown type\n");
-    return NULL;
+    // ONDEBUG( Graphic_Dump_Tree(new_node, "Derivated tree creation"); )
+    return new_node;
 }
 
 TreeNode_t* Derivate_Operator(TreeNode_t* node) {
@@ -65,11 +75,17 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node) {
     case OP_POW:
         return Power_Derivate(node);
 
+    case OP_LN: case OP_LOG:
+        return Logarithmic_Derivate(node);
+
+    case OP_EXP:
+        return Exponent_Derivate(node);
+
     default:
         break;
     }
 
-    fprintf(stderr, "Derivate_operator: unknown operator\n");
+    fprintf(stderr, "Derivate_Operator: unknown operator (%d)\n", D_OPER(node));
     return NULL;
 }
 
@@ -102,7 +118,7 @@ TreeNode_t* Arifmetic_Derivate(TreeNode_t* node) {
 
 TreeNode_t* Power_Derivate(TreeNode_t* node) {
     assert(node);
-fflush(Logfile);
+
     if ( D_OPER(node) != OP_POW) {
         fprintf(stderr, "Power_Derivation: node is not power operation\n");
         return NULL;
@@ -111,12 +127,18 @@ fflush(Logfile);
     if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
         return CTOR_CONST(0);
 
-    else if ( TYPE( LEFT(node) ) != TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
+    else if ( TYPE( LEFT(node) ) == TYPE_VAR && TYPE( RIGHT(node) ) == TYPE_NUM )
         return CTOR_MUL( CTOR_MUL( CTOR_POW( cpy_L, 
                                              CTOR_SUB( cpy_R, 
                                                        CTOR_CONST(1)) ),
-                                   dif_L ),
-                         cpy_R );
+                                   cpy_R ),
+                         dif_L );
+
+    else if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_VAR )
+        return CTOR_MUL( CTOR_MUL( CTOR_LN(cpy_L), 
+                                   CTOR_POW( cpy_L,
+                                             cpy_R) ),
+                         dif_R );
                                     
     fprintf(stderr, "Power_Derivate: incorrect arguments of operation\n");
     return NULL;
@@ -133,11 +155,60 @@ TreeNode_t* Trigonometric_Derivate(TreeNode_t* node) {
     case OP_COS:
         return CTOR_MUL( _neg_( CTOR_SIN(cpy_L) ), dif_L);
 
+    case OP_TAN:
+        return CTOR_DIV( dif_L,
+                         CTOR_POW( CTOR_COS(cpy_L), 
+                                   CTOR_CONST(2) ) );
+
     default:
         break;
     }
 
     fprintf(stderr, "Trigonometric_Derivate: incorrect operator. Function need to get only trigonometric operators\n");
+    return NULL;
+}
+
+TreeNode_t* Logarithmic_Derivate(TreeNode_t* node) {
+    assert(node);
+
+    if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM)
+        return CTOR_CONST(0);
+
+    switch ( D_OPER(node) )
+    {
+    case OP_LN:
+        return CTOR_MUL( CTOR_DIV( CTOR_CONST(1), cpy_L ),
+                         dif_L );
+        
+    case OP_LOG:
+        return CTOR_DIV( dif_L, 
+                         CTOR_MUL( CTOR_LN(cpy_R),
+                                   cpy_L) );
+
+    default:
+        break;
+    }
+
+    fprintf(stderr, "Logarithmic_Derivate: incorrect operator. Function need to get only logarithmic operators\n");
+    return NULL;
+}
+
+TreeNode_t* Exponent_Derivate(TreeNode_t* node) {
+    assert(node);
+
+    if ( D_OPER(node) != OP_EXP) {
+        fprintf(stderr, "Exponent_Derivate: node is not exponential operation\n");
+        return NULL;
+    }
+
+    if ( TYPE(node) == TYPE_NUM )
+        return CTOR_CONST(0);
+
+    else
+        return CTOR_MUL( CTOR_EXP(cpy_L), 
+                         dif_L);
+
+    fprintf(stderr, "Exponent_Derivate: incorrect operator. Function need to get only exponential operators\n");
     return NULL;
 }
 
@@ -175,6 +246,7 @@ double Calculate_Tree(TreeNode_t* node) {
 
     } else if ( TYPE(node) == TYPE_OPER) {
         num_1 = Calculate_Tree( LEFT(node) );
+
         if ( RIGHT(node) )
             num_2 = Calculate_Tree( RIGHT(node) );
 
@@ -198,9 +270,21 @@ double Calculate_Tree(TreeNode_t* node) {
         case OP_COS:
             return cos(num_1);
 
+        case OP_TAN:
+            return tan(num_1);
+
         case OP_POW:
             return pow(num_1, num_2);
-            
+        
+        case OP_LN:
+            return log(num_1);
+        
+        case OP_LOG:
+            return log(num_1) / log(num_2);
+
+        case OP_EXP:
+            return exp(num_1);
+
         default:
             fprintf(stderr, "Calculate_tree: unknown operator\n");
             break;
@@ -218,6 +302,8 @@ double Calculate_Tree(TreeNode_t* node) {
 #undef CTOR_POW
 #undef CTOR_SIN
 #undef CTOR_COS
+#undef CTOR_LN
+#undef CTOR_EXP
 #undef cpy_L
 #undef cpy_R
 #undef dif_L

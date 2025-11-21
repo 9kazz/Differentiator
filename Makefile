@@ -1,6 +1,6 @@
 TARGET = program
 
-OBJECTS     = main.o tree.o utils.o verify.o dump.o disk.o dif_arrays.o differentiator.o
+OBJECTS     = main.o tree.o utils.o verify.o dump.o disk.o dif_arrays.o differentiator.o optimization.o
 SOURCE_DIR  = ./Source/
 HEADERS_DIR = ./Headers/
 

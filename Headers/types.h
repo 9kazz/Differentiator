@@ -4,18 +4,20 @@
 #include <stdio.h>
 
 enum Operators {
-    OP_ADD =  0,
-    OP_SUB =  1,
-    OP_MUL =  2,
-    OP_DIV =  3,
-    OP_SIN =  4,
-    OP_COS =  5,
-    OP_TAN =  6,
-    OP_SH  =  7,
-    OP_CH  =  8,
-    OP_EXP =  9,
-    OP_LN  = 10,
-    OP_POW = 11
+    OP_ADD   =  0,
+    OP_SUB   =  1,
+    OP_MUL   =  2,
+    OP_DIV   =  3,
+    OP_LOG   =  4,
+    OP_POW   =  5,
+    OP_UNARY =  5, // before OP_UNAR -- binary operators, after OP_UNAR -- unary operators
+    OP_SIN   =  6,
+    OP_COS   =  7,
+    OP_TAN   =  8,
+    OP_SH    =  9,
+    OP_CH    = 10,
+    OP_EXP   = 11,
+    OP_LN    = 12
 };
 
 enum Data_Type {
@@ -28,6 +30,16 @@ enum Data_Type {
 enum Is_leaf_checking {
     IS_LEAF  = 1,
     NOT_LEAF = 0
+};
+
+enum ArgsCount {
+    ONE_ARG = 1,
+    TWO_ARG = 0
+};
+
+enum NodeSon {
+    SON_L = 0,
+    SON_R = 1
 };
 
 union  NodeData_t;

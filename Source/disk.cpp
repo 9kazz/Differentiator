@@ -41,8 +41,6 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
     char* buffer     = disk_buf->buffer;
     size_t disk_size = disk_buf->size;
 
-    ONDEBUG( Dump_disk_buffer(disk_buf->buffer, *cur_pos, disk_buf->size); )
-
     *cur_pos += skip_space(buffer, disk_size, *cur_pos);
     
     if (buffer[*cur_pos] == '(') 
@@ -67,6 +65,7 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
         *cur_pos += skip_space(buffer, disk_size, *cur_pos);
         (*cur_pos)++ ;
 
+        // ONDEBUG( Graphic_Dump_Tree(new_node, "Tree from the disk creation"); )
         return new_node;
     }
 
@@ -79,7 +78,7 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
 
     else if (buffer[*cur_pos] == ')')
     {
-        (*cur_pos)++ ;
+        // (*cur_pos)++ ;
         *cur_pos += skip_space(buffer, disk_size, *cur_pos);
         return NULL;
     }
@@ -197,40 +196,3 @@ int Is_nil(size_t cur_pos, Disk_t* disk_buf) {
 
     return NOT_NIL;
 }
-
-TreeErr_t Dump_Node_preorder(const TreeNode_t* node, FILE* output_file) {
-    assert(node);
-
-    fprintf(output_file, "(");
-
-    switch ( TYPE(node) )
-    {
-    case TYPE_OPER:
-        fprintf(output_file, "\"%d\"", D_OPER(node));
-        break;
-
-    case TYPE_NUM:
-        fprintf(output_file, "\"%lg\"", D_NUM(node));
-        break;
-
-    case TYPE_VAR:
-        fprintf(output_file, "\"%d\"", D_VAR_NAME(node));
-        break;
-        
-    default:
-        break;
-    }
-
-    if (Is_Leaf_Node( (TreeNode_t*) node ) == IS_LEAF)
-        fprintf(output_file, " nil nil");
-
-    if (node->left)
-        Dump_Node_preorder(node->left, output_file);
-
-    if (node->right)
-        Dump_Node_preorder(node->right, output_file);
-
-    fprintf(output_file, ")");
-
-    return END_WITH_SUC;
-}   

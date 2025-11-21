@@ -9,6 +9,9 @@ enum util_constants {
     END_WITH_SUC = 1
 };
 
+int       skip_space    (char* buffer, size_t size_of_buf, size_t cur_idx);
+ArgsCount Is_unary_oper (Operators oper_code);
+
 #define SAFE_CALLOC(name, size_of_buf, el_type)                                                             \
     el_type* temp_##name = (el_type*) calloc(size_of_buf, sizeof(el_type));                                 \
                                                                                                             \
@@ -44,8 +47,6 @@ enum util_constants {
                                                                                                                                             \
     if (fread_check_##file < count_of_elem)                                                                                                 \
         fprintf(stderr, "Warning: error in fread or fread did not read any symbols (%s in %s:%d)\n", __func__, __FILE__, __LINE__);         \
-    
-    int skip_space(char* buffer, size_t size_of_buf, size_t cur_idx);
 
 const double EPSILON = 1e-10;
 #define IS_DBL_EQ_0(double_num)     \
