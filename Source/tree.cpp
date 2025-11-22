@@ -46,25 +46,6 @@ TreeNode_t* Node_Ctor(Data_Type type, TreeElem_t data, TreeNode_t* left_son, Tre
 
     SAFE_CALLOC(node, 1, TreeNode_t)
 
-    // switch (type)
-    // {
-    // case TYPE_NUM:
-    //     D_NUM(node) = data.num;  
-    //     break;
-        
-    // case TYPE_OPER:
-    //     D_OPER(node) = data.oper;  
-    //     break;
-
-    // case TYPE_VAR:
-    //     D_VAR(node) = data.var;
-    //     break;
-
-    // default:
-    //     memset( &DATA(node), 0, sizeof(DATA(node)) );
-    //     break;
-    // }
-
     DATA(node)   = data;
     TYPE(node)   = type;
 
@@ -97,10 +78,8 @@ TreeNode_t* Node_Ctor_empty(void) {
 TreeErr_t Node_Dtor(TreeNode_t* node) {
     assert(node);
 
-    if ( ! node) {
-        fprintf(stderr, "Node_Dtor: NULL-pointer to TreeNode_t\n");
-        return EC_NULL_POINTER;
-    }
+    if ( ! node)
+        return END_WITH_SUC;
 
     if (LEFT(node))
         Node_Dtor(LEFT(node));

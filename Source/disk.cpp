@@ -115,7 +115,7 @@ NodeData_t Identify_Data_type (char* data_str, Data_Type* type) {
     }
 
     double strtod_return = strtod(data_str, NULL);
-    if ( ! IS_DBL_EQ_0(strtod_return) )
+    if ( Double_compare(strtod_return, 0) != EQUAL )
     {
         found_value.num = strtod_return;
         *type = TYPE_NUM;

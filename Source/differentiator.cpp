@@ -12,6 +12,7 @@
 #include "verify.h"
 #include "dump.h"
 #include "differentiator.h"
+#include "optimization.h"
 
 #define CTOR_ADD(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ADD}, left_son, right_son)
 #define CTOR_SUB(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SUB}, left_son, right_son)
@@ -38,7 +39,8 @@ Tree_t* Create_Derivated_Tree(Tree_t* tree) {
 TreeNode_t* Derivation_func(TreeNode_t* node) {
     assert(node);
 
-    TreeNode_t* new_node = node;
+    TreeNode_t* new_node      = Optimization_Func(node);
+    TreeNode_t* returned_node = new_node;
 
     if ( TYPE(node) == TYPE_UNKNOWM) 
     {
@@ -47,13 +49,13 @@ TreeNode_t* Derivation_func(TreeNode_t* node) {
     }
 
     else if ( TYPE(node) != TYPE_OPER)
-        new_node = Elementory_Derivate(node);
+        returned_node = Elementory_Derivate(new_node);
 
     else if ( TYPE(node) == TYPE_OPER) 
-        new_node = Derivate_Operator(node);
+        returned_node = Derivate_Operator(new_node);
 
-    // ONDEBUG( Graphic_Dump_Tree(new_node, "Derivated tree creation"); )
-    return new_node;
+    // ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivated tree creation"); )
+    return returned_node;
 }
 
 TreeNode_t* Derivate_Operator(TreeNode_t* node) {
@@ -127,14 +129,14 @@ TreeNode_t* Power_Derivate(TreeNode_t* node) {
     if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
         return CTOR_CONST(0);
 
-    else if ( TYPE( LEFT(node) ) == TYPE_VAR && TYPE( RIGHT(node) ) == TYPE_NUM )
+    else if ( TYPE( LEFT(node) ) != TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
         return CTOR_MUL( CTOR_MUL( CTOR_POW( cpy_L, 
                                              CTOR_SUB( cpy_R, 
                                                        CTOR_CONST(1)) ),
                                    cpy_R ),
                          dif_L );
 
-    else if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_VAR )
+    else if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) != TYPE_NUM )
         return CTOR_MUL( CTOR_MUL( CTOR_LN(cpy_L), 
                                    CTOR_POW( cpy_L,
                                              cpy_R) ),

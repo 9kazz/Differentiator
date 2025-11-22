@@ -12,133 +12,143 @@
 #include "verify.h"
 #include "dump.h"
 #include "differentiator.h"
+#include "optimization.h"
 
-#define CTOR_CONST(number)       Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
-#define TYPE_IS_NUM(side)        ( TYPE(side(node))  == TYPE_NUM) ? 1 : 0
-#define IS_VALUE_EQ(side, num)   ( TYPE_IS_NUM(side) && D_NUM(side(node)) == num) ? 1 : 0
+#define CTOR_CONST(number)  Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
 
-#define CTOR_FOLDED_NODE(value)     \
-        TYPE(node)  = TYPE_NUM;     \
-        D_NUM(node) = value;        \
-        LEFT(node)  = NULL;         \
-        RIGHT(node) = NULL;  
+#define CTOR_FOLDED_NODE(value)      \
+        Node_Dtor( LEFT(node)  );    \
+        Node_Dtor( RIGHT(node) );    \
+        TYPE(node)  = TYPE_NUM;      \
+        D_NUM(node) = value;         \
+        LEFT(node)  = NULL;          \
+        RIGHT(node) = NULL;          \
+        *Tree_was_Changed = TRUE;
 
-TreeNode_t* Const_Folding_OPT(TreeNode_t* node) {
+#define DEL_USELESS_OPER(side)                                           \
+        result_node = ( side == SON_L ) ? RIGHT(node) : LEFT(node);      \
+        free(( side == SON_L ) ? LEFT(node) : RIGHT(node));              \
+        free(node);                                                      \
+        *Tree_was_Changed = TRUE;
+
+
+TreeNode_t* Optimization_Func(TreeNode_t* node) {
+    assert(node);
+
+    TreeNode_t* result_node = node;
+    Bools Tree_was_Changed = FALSE;
+
+    do {
+        Tree_was_Changed = FALSE;
+
+        result_node = Const_Folding_OPT    (node, &Tree_was_Changed);
+        result_node = Del_Neutral_Elem_OPT (node, &Tree_was_Changed);
+        
+    } while (Tree_was_Changed);
+
+    return result_node;
+}
+
+TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     assert(node);
 
     double new_num = 0;
 
     if ( LEFT(node) )
-        Const_Folding_OPT( LEFT(node) );
+        Const_Folding_OPT( LEFT(node), Tree_was_Changed);
     
     if ( RIGHT(node) )
-        Const_Folding_OPT( RIGHT(node) );
+        Const_Folding_OPT( RIGHT(node), Tree_was_Changed);
 
     if ( Is_Leaf_Node(node) )       return NULL;
     if ( TYPE(node) != TYPE_OPER )  return NULL;
 
-    if ( Is_unary_oper(D_OPER(node)) && TYPE_IS_NUM(LEFT) )
+    if ( Is_unary_oper(D_OPER(node)) && Is_type_num(node, SON_L) )
     {
         new_num = Calculate_Tree(node);
-
-        Node_Dtor( LEFT(node) );
         
         CTOR_FOLDED_NODE(new_num)
     }
 
-    else if ( ! Is_unary_oper(D_OPER(node)) && TYPE_IS_NUM(LEFT) 
-                                            && TYPE_IS_NUM(RIGHT) )
+    else if ( ! Is_unary_oper(D_OPER(node)) && Is_type_num(node, SON_L) 
+                                            && Is_type_num(node, SON_R) )
     {
         new_num = Calculate_Tree(node);
-
-        Node_Dtor( LEFT(node)  );
-        Node_Dtor( RIGHT(node) );
 
         CTOR_FOLDED_NODE(new_num)
     }
 
-    // ONDEBUG( Graphic_Dump_Tree(node, "Tree after constant volding"); )
     return node;
 }
 
-// TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node) {
-//     assert(node);
+TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
+    assert(node);
+ 
+    double new_num = 0;
+    TreeNode_t* returned_node = node;
+    TreeNode_t* result_node   = node;
 
-//     double new_num = 0;
+    if ( Is_Leaf_Node(node) )       return node;
+    if ( TYPE(node) != TYPE_OPER )  return node;
 
-//     if ( LEFT(node) )
-//         Del_Neutral_Elem_OPT( LEFT(node) );
+    if ( LEFT(node) ) {
+        returned_node         = Del_Neutral_Elem_OPT( LEFT(node), Tree_was_Changed);
+        LEFT(node)            = returned_node;
+        PARENT(returned_node) = node;
+    }
     
-//     if ( RIGHT(node) )
-//         Del_Neutral_Elem_OPT( RIGHT(node) );
+    if ( RIGHT(node) ) {
+        returned_node         = Del_Neutral_Elem_OPT( RIGHT(node), Tree_was_Changed);
+        RIGHT(node)           = returned_node;
+        PARENT(returned_node) = node;
+    }
 
-//     if ( Is_Leaf_Node(node) )       return NULL;
-//     if ( TYPE(node) != TYPE_OPER )  return NULL;
+    switch ( D_OPER(node) )
+    {
+    case OP_ADD:
+        if ( Is_value_eq(node, SON_L, 0) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
+        if ( Is_value_eq(node, SON_R, 0) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        break;
 
-//     switch ( D_OPER(node) )
-//     {
-//     case OP_ADD:
-//         if ( IS_VALUE_EQ(LEFT, 0) ) 
-//         {
-//             if ( PARENT(node) ) 
-//             {
-                
-//             }
+    case OP_SUB:
+        if ( Is_value_eq(node, SON_R, 0) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        break;
 
-            
-//         }
+    case OP_MUL:
+        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Is_value_eq(node, SON_L, 1) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
 
-        
-//         break;
-    
-//     default:
-//         break;
-//     }
-// }
+        if ( Is_value_eq(node, SON_R, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
 
-// TreeNode_t* Delete_Useless_Oper_Node(TreeNode_t* node, NodeSon useful_side) {
-//     assert(node);
+        break;
 
-//     if ( PARENT(node) )
-//     {
-//         if ( LEFT(PARENT(node)) == node )
-//         {
-//             if (useful_side == SON_L)
-//             {
-//                 LEFT(PARENT(node)) = LEFT(node);
-//                 PARENT(LEFT(node)) = PARENT(node);
-//             }
+    case OP_DIV:
+        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);     return result_node; }
 
-//             else
-//             {
-//                 LEFT(PARENT(node)) = RIGHT(node);
-//                 PARENT(RIGHT(node)) = PARENT(node);
-//             }
-//         }
+        break;
 
-//         else 
-//         {
-//             if (useful_side == SON_L)
-//             {
-//                 RIGHT(PARENT(node)) = LEFT(node);
-//                 PARENT(LEFT(node)) = PARENT(node);
-//             }
+    case OP_POW:
+        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Is_value_eq(node, SON_R, 0) )  { CTOR_FOLDED_NODE(1);      return result_node; }
 
-//             else
-//             {
-//                 RIGHT(PARENT(node)) = RIGHT(node);
-//                 PARENT(RIGHT(node)) = PARENT(node);
-//             }
-//         }
-//     }
+        if ( Is_value_eq(node, SON_L, 1) )  { CTOR_FOLDED_NODE(1);      return result_node; }
+        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
 
-//     else 
-//     {
+        break;
 
-//     }
-// }
+    case OP_LOG:
+        if ( Is_value_eq(node, SON_L, 1) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        break;
 
-// #undef CTOR_CONST
-// #undef TYPE_IS_NUM
-// #undef IS_VALUE_EQ
-// #undef CTOR_FOLDED_NODE
+    default:
+        break;
+    }
+
+    return result_node;
+}
+
+#undef CTOR_CONST
+#undef CTOR_FOLDED_NODE
+#undef DEL_USELESS_OPER

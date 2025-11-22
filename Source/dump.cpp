@@ -73,12 +73,11 @@ TreeErr_t Print_Node_to_Graphviz(const TreeNode_t* node, FILE* output_file) {
 
     static int node_rank = 0;
     ++node_rank;
-
-    if (node->left) {
+    
+    if (node->left) 
         Print_Node_to_Graphviz(node->left, output_file);
-    } if (node->right) {
+    if (node->right)
         Print_Node_to_Graphviz(node->right, output_file);
-    }
 
     switch ( TYPE(node) )
     {

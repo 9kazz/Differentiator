@@ -37,6 +37,17 @@ enum ArgsCount {
     TWO_ARG = 0
 };
 
+enum Bools {
+    TRUE  = 1,
+    FALSE = 0
+};
+
+enum Compare {
+    LESS  = -1,
+    EQUAL = 0,
+    MORE  = 1
+};
+
 enum NodeSon {
     SON_L = 0,
     SON_R = 1

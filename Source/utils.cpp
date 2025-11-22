@@ -46,3 +46,61 @@ ArgsCount Is_unary_oper(Operators oper_code) {
 
     return TWO_ARG;
 }
+
+Bools Is_value_eq(TreeNode_t* node, NodeSon son, double value) {
+    assert(node);
+
+    TreeNode_t* son_node = NULL;
+
+    if (son == SON_L) 
+        son_node = LEFT(node);
+
+    else if (son == SON_R)
+        son_node = RIGHT(node);
+
+    else {
+        fprintf(stderr, "Is_Value_Eq: incorrect son parametr\n");
+        return FALSE;    
+    }
+
+    if ( ! son_node)                   
+        return FALSE;
+        
+    if ( TYPE(son_node) != TYPE_NUM )
+        return FALSE;
+
+    return ( Double_compare( D_NUM(son_node), value ) == EQUAL ) ? TRUE : FALSE;
+}
+
+Bools Is_type_num(TreeNode_t* node, NodeSon son) {
+    assert(node);
+
+    TreeNode_t* son_node = NULL;
+
+    if (son == SON_L) 
+        son_node = LEFT(node);
+
+    else if (son == SON_R)
+        son_node = RIGHT(node);
+
+    else {
+        fprintf(stderr, "Is_Type_Num: incorrect son parametr\n");
+        return FALSE;
+    }
+
+    return ( TYPE(son_node) == TYPE_NUM ) ? TRUE : FALSE;
+}
+
+Compare Double_compare(double num_1, double num_2) {
+
+    const double EPSILON = 1e-10;
+    double delta = num_1 - num_2;
+
+    if (delta > EPSILON)
+        return MORE;
+
+    else if (delta < -EPSILON)
+        return LESS;
+
+    return EQUAL;
+} 
