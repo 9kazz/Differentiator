@@ -53,6 +53,17 @@ enum NodeSon {
     SON_R = 1
 };
 
+enum Brackets {
+    OPEN  = 1,
+    CLOSE = 0
+};
+
+enum OperPrio {
+    PRIO_ONE   = 1,
+    PRIO_TWO   = 2,
+    PRIO_THREE = 3
+};
+
 union  NodeData_t;
 
 struct TreeNode_t;
@@ -93,6 +104,7 @@ struct OperArr_t {
     char*     name;
     char*     symbol;
     Operators code;
+    OperPrio  prio;
 };
 
 struct VarArr_t {

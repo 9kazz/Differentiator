@@ -193,51 +193,123 @@ TreeErr_t Dump_Tree_to_LaTeX(TreeNode_t* tree_root) {
     fprintf(Tex_Log, "\\usepackage{amsmath}\n");
     fprintf(Tex_Log, "\\begin{document}\n");
 
+    fprintf(Tex_Log, "$");
     Dump_Node_to_LaTeX(tree_root);
+    fprintf(Tex_Log, "$");
 
     fprintf(Tex_Log, "\n\\end{document}\n");
 
     return END_WITH_SUC;
 }
 
+#define PRINT_BIN_OPER(symbol)          \
+    Put_Brackets_If_Need(node, OPEN);   \
+    Dump_Node_to_LaTeX( LEFT(node)  );  \
+    fprintf(Tex_Log, symbol);           \
+    Dump_Node_to_LaTeX( RIGHT(node) );  \
+    Put_Brackets_If_Need(node, CLOSE);  
+
+#define PRINT_UNARY_OPER(symbol)        \
+    fprintf(Tex_Log, symbol);           \
+    fprintf(Tex_Log, "(");              \
+    Dump_Node_to_LaTeX( LEFT(node)  );  \
+    fprintf(Tex_Log, ")");
+
 TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
     assert(node);
-
-    if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)
-        fprintf(Tex_Log, "\\frac ");
-
-    if ( LEFT(node) ) 
-    {
-        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "{ ");
-        Dump_Node_to_LaTeX( LEFT(node) );
-        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "} ");
-    }
 
     switch ( TYPE(node) )
     {
     case TYPE_NUM:
-        fprintf(Tex_Log, "%lg ", D_NUM(node));
+        fprintf(Tex_Log, "%lg", D_NUM(node));
         break;
 
     case TYPE_VAR:
-        fprintf(Tex_Log, "%s ", D_VAR_NAME(node));
+        fprintf(Tex_Log, "%s", D_VAR_NAME(node));
         break;
-
+    
     case TYPE_OPER:
-        if (D_OPER(node) != OP_DIV)
-            fprintf(Tex_Log, "%s ", Oper_info_arr[ D_OPER(node) ].symbol );
-        break;        
+        switch ( D_OPER(node) )
+        {
+
+        case OP_DIV:
+            fprintf(Tex_Log, "\\frac{");
+            Dump_Node_to_LaTeX( LEFT(node)  );
+            fprintf(Tex_Log, "}{");
+            Dump_Node_to_LaTeX( RIGHT(node) );
+            fprintf(Tex_Log, "}");
+            break;
+
+        case OP_ADD:  
+            PRINT_BIN_OPER("+")
+            break;
+
+        case OP_SUB:  
+            PRINT_BIN_OPER("-")
+            break;
+        
+        case OP_MUL:  
+            PRINT_BIN_OPER(" \\cdot ")
+            break;
+
+        case OP_POW:
+            fprintf(Tex_Log, "{");
+            PRINT_BIN_OPER("}^{");
+            fprintf(Tex_Log, "}");
+            break;
+
+        case OP_SIN:
+            PRINT_UNARY_OPER("\\sin")
+            break;
+
+        case OP_COS:
+            PRINT_UNARY_OPER("\\cos")
+            break;
+
+        case OP_TAN:
+            PRINT_UNARY_OPER("\\tan")
+            break;        
+        
+        default:
+            break;
+        }
 
     default:
         break;
     }
-    
-    if ( RIGHT(node) )
-    {
-        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "{ ");
-        Dump_Node_to_LaTeX( RIGHT(node) );
-        if ( TYPE(node) == TYPE_OPER && D_OPER(node) == OP_DIV)  fprintf(Tex_Log, "} ");
-    }
 
     return END_WITH_SUC;
+}
+
+#undef PRINT_BIN_OPER
+#undef PRINT_UNARY_OPER
+
+Bools Put_Brackets_If_Need(TreeNode_t* node, Brackets type) {
+    assert(node);
+
+    if ( If_need_Brackets(node) ) 
+    {
+
+        if (type == OPEN)   fprintf(Tex_Log, "(");
+        if (type == CLOSE)  fprintf(Tex_Log, ")");
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+Bools If_need_Brackets(TreeNode_t* node) {
+    assert(node);
+
+    if ( ! PARENT(node) )
+        return FALSE;
+
+    if ( TYPE(node) != TYPE_OPER )
+        return FALSE;
+
+    if ( PRIO(PARENT(node)) > PRIO(node) )
+        return TRUE;
+
+    return FALSE;
 }

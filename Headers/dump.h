@@ -71,4 +71,7 @@ TreeErr_t Dump_disk_buffer      (char* disk_buffer, size_t cur_pos, size_t size_
 TreeErr_t Dump_Tree_to_LaTeX    (TreeNode_t* tree_root);
 TreeErr_t Dump_Node_to_LaTeX    (TreeNode_t* node);
 
+Bools     Put_Brackets_If_Need  (TreeNode_t* node, Brackets type);
+Bools     If_need_Brackets      (TreeNode_t* node);
+
 #endif

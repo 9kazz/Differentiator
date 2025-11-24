@@ -58,6 +58,7 @@ Compare   Double_compare(double num_1, double num_2);
 #define D_VAR_VAL(node)  node->data.var->value
 #define D_VAR_NAME(node) node->data.var->name
 #define TYPE(node)       node->type
+#define PRIO(node)       Oper_info_arr[ D_OPER(node) ].prio
 #define LEFT(node)       node->left
 #define RIGHT(node)      node->right
 #define PARENT(node)     node->parent

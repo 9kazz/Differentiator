@@ -7,24 +7,24 @@
 const int OPER_COUNT = 13;
 const int VAR_COUNT  = 3;
 
-#define ONE_OPER_INFO(name, symbol)     \
-    {#name, #symbol, OP_##name}
+#define ONE_OPER_INFO(name, symbol, prio)     \
+    {#name, #symbol, OP_##name, prio}
     
 OperArr_t Oper_info_arr[OPER_COUNT] = {
-    ONE_OPER_INFO(ADD, +),
-    ONE_OPER_INFO(SUB, -),
-    ONE_OPER_INFO(MUL, *),
-    ONE_OPER_INFO(DIV, /),
-    ONE_OPER_INFO(LOG, log),
-    ONE_OPER_INFO(POW, ^),
+    ONE_OPER_INFO(ADD, +,   PRIO_ONE),
+    ONE_OPER_INFO(SUB, -,   PRIO_ONE),
+    ONE_OPER_INFO(MUL, *,   PRIO_TWO),
+    ONE_OPER_INFO(DIV, /,   PRIO_TWO),
+    ONE_OPER_INFO(LOG, log, PRIO_THREE),
+    ONE_OPER_INFO(POW, ^,   PRIO_THREE),
 
-    ONE_OPER_INFO(SIN, sin),
-    ONE_OPER_INFO(COS, cos),
-    ONE_OPER_INFO(TAN, tan),
-    ONE_OPER_INFO(SH,  sh),
-    ONE_OPER_INFO(CH,  ch),
-    ONE_OPER_INFO(EXP, exp),
-    ONE_OPER_INFO(LN, ln),
+    ONE_OPER_INFO(SIN, sin, PRIO_THREE),
+    ONE_OPER_INFO(COS, cos, PRIO_THREE),
+    ONE_OPER_INFO(TAN, tan, PRIO_THREE),
+    ONE_OPER_INFO(SH,  sh,  PRIO_THREE),
+    ONE_OPER_INFO(CH,  ch,  PRIO_THREE),
+    ONE_OPER_INFO(EXP, exp, PRIO_THREE),
+    ONE_OPER_INFO(LN,  ln,  PRIO_THREE),
 
 };
 

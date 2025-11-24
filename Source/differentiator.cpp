@@ -33,7 +33,11 @@
 Tree_t* Create_Derivated_Tree(Tree_t* tree) {
     assert(tree);
 
-    return Tree_Ctor( Derivation_func(ROOT(tree)) );
+    TreeNode_t* tree_root = ROOT(tree);
+
+    TreeNode_t* new_root  = Optimization_Func( Derivation_func(tree_root) );
+
+    return Tree_Ctor(new_root);
 }
 
 TreeNode_t* Derivation_func(TreeNode_t* node) {
@@ -54,7 +58,7 @@ TreeNode_t* Derivation_func(TreeNode_t* node) {
     else if ( TYPE(node) == TYPE_OPER) 
         returned_node = Derivate_Operator(new_node);
 
-    // ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivated tree creation"); )
+    ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivation process"); )
     return returned_node;
 }
 
@@ -141,6 +145,14 @@ TreeNode_t* Power_Derivate(TreeNode_t* node) {
                                    CTOR_POW( cpy_L,
                                              cpy_R) ),
                          dif_R );
+
+    else
+        return CTOR_MUL( CTOR_EXP( CTOR_MUL( CTOR_LN(cpy_L),
+                                             cpy_R ) ),
+                         CTOR_ADD( CTOR_MUL( CTOR_DIV( cpy_R, cpy_L),
+                                             dif_L),
+                                   CTOR_MUL( CTOR_LN(cpy_L), 
+                                             dif_R) ) );
                                     
     fprintf(stderr, "Power_Derivate: incorrect arguments of operation\n");
     return NULL;

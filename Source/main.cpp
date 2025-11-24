@@ -27,15 +27,16 @@ int main() {
     Tree_t* tree_from_disk = Create_Tree_from_disk("disk_input.txt");
     Graphic_Dump_Tree( ROOT(tree_from_disk) , "Tree created from disk: " __FILE__);
 
+    Dump_Tree_to_LaTeX(ROOT(tree_from_disk));
+
     ROOT(tree_from_disk) = Optimization_Func(ROOT(tree_from_disk));
-    
     ONDEBUG( Graphic_Dump_Tree(ROOT(tree_from_disk), "Tree after optimization"); )
 
-    // printf("Calculate_Tree output: %lg\n", Calculate_Tree(ROOT(tree_from_disk)));
-
     Tree_t* dif_tree = Create_Derivated_Tree(tree_from_disk);
+
     Graphic_Dump_Tree( ROOT(dif_tree), "Derivated tree");
-    Dump_Tree_to_LaTeX( ROOT(dif_tree) );
+
+    printf("Calculate_Tree output: %lg\n", Calculate_Tree(ROOT(dif_tree)));
 
     Tree_Dtor(dif_tree);
     Tree_Dtor(tree_from_disk);
