@@ -28,6 +28,7 @@
 #define DEL_USELESS_OPER(side)                                           \
         result_node = ( side == SON_L ) ? RIGHT(node) : LEFT(node);      \
         free(( side == SON_L ) ? LEFT(node) : RIGHT(node));              \
+        PARENT(( side == SON_L ) ? RIGHT(node) : LEFT(node)) = NULL;     \
         free(node);                                                      \
         *Tree_was_Changed = TRUE;
 
@@ -41,8 +42,8 @@ TreeNode_t* Optimization_Func(TreeNode_t* node) {
     do {
         Tree_was_Changed = FALSE;
 
-        result_node = Const_Folding_OPT    (node, &Tree_was_Changed);
-        result_node = Del_Neutral_Elem_OPT (node, &Tree_was_Changed);
+        result_node = Const_Folding_OPT    (result_node, &Tree_was_Changed); 
+        result_node = Del_Neutral_Elem_OPT (result_node, &Tree_was_Changed); 
         
     } while (Tree_was_Changed);
 
@@ -60,8 +61,8 @@ TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     if ( RIGHT(node) )
         Const_Folding_OPT( RIGHT(node), Tree_was_Changed);
 
-    if ( Is_Leaf_Node(node) )       return NULL;
-    if ( TYPE(node) != TYPE_OPER )  return NULL;
+    if ( Is_Leaf_Node(node) )       return node;
+    if ( TYPE(node) != TYPE_OPER )  return node;
 
     if ( Is_unary_oper(D_OPER(node)) && Is_type_num(node, SON_L) )
     {

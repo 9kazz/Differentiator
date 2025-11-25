@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <string.h>
 #include <ctype.h>
+#include <math.h>
 
 #include "types.h"
 #include "Logfile.h"
@@ -65,7 +66,7 @@ Bools Is_value_eq(TreeNode_t* node, NodeSon son, double value) {
 
     if ( ! son_node)                   
         return FALSE;
-        
+
     if ( TYPE(son_node) != TYPE_NUM )
         return FALSE;
 
@@ -104,3 +105,19 @@ Compare Double_compare(double num_1, double num_2) {
 
     return EQUAL;
 } 
+
+double Set_Var_Value(const char* var_name, double new_value) {
+    assert(var_name);
+
+    for (size_t idx = 0; idx < VAR_COUNT; idx++) 
+    {
+        if (strcmp(var_name, Var_info_arr[idx].name) == 0)
+        {
+            Var_info_arr[idx].value = new_value;
+            return new_value;
+        }
+    }
+
+    fprintf(stderr, "Set_Var_Value: incorrect variable name\n");
+    return NAN; 
+}

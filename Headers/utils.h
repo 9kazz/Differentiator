@@ -9,11 +9,12 @@ enum util_constants {
     END_WITH_SUC = 1
 };
 
-int       skip_space    (char* buffer, size_t size_of_buf, size_t cur_idx);
-ArgsCount Is_unary_oper (Operators oper_code);
-Bools     Is_value_eq   (TreeNode_t* node, NodeSon son, double value);
-Bools     Is_type_num   (TreeNode_t* node, NodeSon son);
-Compare   Double_compare(double num_1, double num_2);
+int       skip_space     (char* buffer, size_t size_of_buf, size_t cur_idx);
+ArgsCount Is_unary_oper  (Operators oper_code);
+Bools     Is_value_eq    (TreeNode_t* node, NodeSon son, double value);
+Bools     Is_type_num    (TreeNode_t* node, NodeSon son);
+Compare   Double_compare (double num_1, double num_2);
+double    Set_Var_Value  (const char* var_name, double new_value);
 
 #define SAFE_CALLOC(name, size_of_buf, el_type)                                                             \
     el_type* temp_##name = (el_type*) calloc(size_of_buf, sizeof(el_type));                                 \

@@ -19,9 +19,12 @@
 #define CTOR_MUL(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_MUL}, left_son, right_son)
 #define CTOR_DIV(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_DIV}, left_son, right_son)
 #define CTOR_POW(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_POW}, left_son, right_son)
+#define CTOR_SQRT(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SQRT}, left_son, NULL)
 #define CTOR_SIN(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SIN}, left_son, NULL)
 #define CTOR_COS(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COS}, left_son, NULL)
-#define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)     
+#define CTOR_SINH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SINH}, left_son, NULL)
+#define CTOR_COSH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COSH}, left_son, NULL)
+#define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)    
 #define CTOR_EXP(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_EXP}, left_son, NULL)
 #define dif_L                          Derivation_func( LEFT(node)  )
 #define dif_R                          Derivation_func( RIGHT(node) )
@@ -35,8 +38,8 @@ Tree_t* Create_Derivated_Tree(Tree_t* tree) {
 
     TreeNode_t* tree_root = ROOT(tree);
 
-    TreeNode_t* new_root  = Optimization_Func( Derivation_func(tree_root) );
-
+    TreeNode_t* new_root  = Derivation_func(tree_root);
+  
     return Tree_Ctor(new_root);
 }
 
@@ -58,7 +61,13 @@ TreeNode_t* Derivation_func(TreeNode_t* node) {
     else if ( TYPE(node) == TYPE_OPER) 
         returned_node = Derivate_Operator(new_node);
 
+        
     ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivation process"); )
+    
+    returned_node = Optimization_Func(returned_node);
+
+    Dump_Dif_Process_to_LaTeX(node, returned_node);    
+
     return returned_node;
 }
 
@@ -75,8 +84,14 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node) {
     case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         return Arifmetic_Derivate(node);
 
-    case OP_SIN: case OP_COS: case OP_TAN:
+    case OP_SIN: case OP_COS: case OP_TAN: case OP_COT:
         return Trigonometric_Derivate(node);
+
+    case OP_ASIN: case OP_ACOS: case OP_ATAN: case OP_ACOT:
+        return Arc_trigonometric_Derivate(node);
+
+    case OP_SINH: case OP_COSH: case OP_TANH: case OP_COTH: 
+        return Hyperbolic_Derivate(node);
 
     case OP_POW:
         return Power_Derivate(node);
@@ -114,6 +129,10 @@ TreeNode_t* Arifmetic_Derivate(TreeNode_t* node) {
                                    CTOR_MUL(cpy_L, dif_R) ),
                          CTOR_MUL(cpy_R, cpy_R) );
     
+    case OP_SQRT:
+        return CTOR_DIV( dif_L,
+                         CTOR_MUL( CTOR_CONST(2),
+                                   CTOR_SQRT(cpy_L) ) );
     default:
         break;
     }
@@ -174,11 +193,83 @@ TreeNode_t* Trigonometric_Derivate(TreeNode_t* node) {
                          CTOR_POW( CTOR_COS(cpy_L), 
                                    CTOR_CONST(2) ) );
 
+    case OP_COT: 
+        return _neg_( CTOR_DIV( dif_L,
+                                CTOR_POW( CTOR_SIN(cpy_L), 
+                                          CTOR_CONST(2) ) ) );
+
     default:
         break;
     }
 
     fprintf(stderr, "Trigonometric_Derivate: incorrect operator. Function need to get only trigonometric operators\n");
+    return NULL;
+}
+
+TreeNode_t* Arc_trigonometric_Derivate(TreeNode_t* node) {
+    assert(node);
+
+    switch ( D_OPER(node) )
+    {
+    case OP_ASIN:
+        return CTOR_DIV( dif_L,
+                         CTOR_SQRT( CTOR_SUB( CTOR_CONST(1),
+                                              CTOR_POW( cpy_L,
+                                                        CTOR_CONST(2) ) ) ) );
+
+    case OP_ACOS:
+        return _neg_( CTOR_DIV( dif_L,
+                                CTOR_SQRT( CTOR_SUB( CTOR_CONST(1),
+                                                     CTOR_POW( cpy_L,
+                                                               CTOR_CONST(2) ) ) ) ) );
+
+    case OP_ATAN:
+        return CTOR_DIV( dif_L,
+                         CTOR_ADD( CTOR_CONST(1),
+                                   CTOR_POW( cpy_L,
+                                             CTOR_CONST(2) ) ) );
+
+
+    case OP_ACOT: 
+        return _neg_( CTOR_DIV( dif_L,
+                                CTOR_ADD( CTOR_CONST(1),
+                                          CTOR_POW( cpy_L,
+                                                    CTOR_CONST(2) ) ) ) );
+
+    default:
+        break;
+    }
+
+    fprintf(stderr, "Arc_trigonometric_Derivate: incorrect operator. Function need to get only inverse trigonometric operators\n");
+    return NULL;
+}
+
+TreeNode_t* Hyperbolic_Derivate(TreeNode_t* node) {
+    assert(node);
+
+    switch ( D_OPER(node) )
+    {
+    case OP_SINH:
+        return CTOR_MUL( CTOR_COSH(cpy_L), dif_L);
+
+    case OP_COSH:
+        return CTOR_MUL( ( CTOR_SINH(cpy_L) ), dif_L);
+
+    case OP_TANH:
+        return CTOR_DIV( dif_L,
+                         CTOR_POW( CTOR_COSH(cpy_L), 
+                                   CTOR_CONST(2) ) );
+
+    case OP_COTH: 
+        return _neg_( CTOR_DIV( dif_L,
+                                CTOR_POW( CTOR_SINH(cpy_L), 
+                                          CTOR_CONST(2) ) ) );
+
+    default:
+        break;
+    }
+
+    fprintf(stderr, "Hyperbolic_Derivate: incorrect operator. Function need to get only hyperbolic operators\n");
     return NULL;
 }
 
@@ -197,7 +288,7 @@ TreeNode_t* Logarithmic_Derivate(TreeNode_t* node) {
     case OP_LOG:
         return CTOR_DIV( dif_L, 
                          CTOR_MUL( CTOR_LN(cpy_R),
-                                   cpy_L) );
+                                   cpy_L ) );
 
     default:
         break;
@@ -220,7 +311,7 @@ TreeNode_t* Exponent_Derivate(TreeNode_t* node) {
 
     else
         return CTOR_MUL( CTOR_EXP(cpy_L), 
-                         dif_L);
+                         dif_L );
 
     fprintf(stderr, "Exponent_Derivate: incorrect operator. Function need to get only exponential operators\n");
     return NULL;
@@ -266,38 +357,28 @@ double Calculate_Tree(TreeNode_t* node) {
 
         switch ( D_OPER(node) )
         {
-        case OP_ADD:
-            return num_1 + num_2;
-        
-        case OP_SUB:
-            return num_1 - num_2;
 
-        case OP_MUL:
-            return num_1 * num_2;
-
-        case OP_DIV:
-            return num_1 / num_2;
-
-        case OP_SIN:
-            return sin(num_1);
-
-        case OP_COS:
-            return cos(num_1);
-
-        case OP_TAN:
-            return tan(num_1);
-
-        case OP_POW:
-            return pow(num_1, num_2);
-        
-        case OP_LN:
-            return log(num_1);
-        
-        case OP_LOG:
-            return log(num_1) / log(num_2);
-
-        case OP_EXP:
-            return exp(num_1);
+        case OP_ADD:   return num_1 + num_2;
+        case OP_SUB:   return num_1 - num_2;
+        case OP_MUL:   return num_1 * num_2;
+        case OP_DIV:   return num_1 / num_2;
+        case OP_LOG:   return log(num_1) / log(num_2);
+        case OP_POW:   return pow(num_1, num_2);
+        case OP_SQRT:  return sqrt(num_1);
+        case OP_SIN:   return sin(num_1);
+        case OP_COS:   return cos(num_1);
+        case OP_TAN:   return tan(num_1);
+        case OP_COT:   return 1 / tan(num_1);
+        case OP_ASIN:  return asin(num_1);
+        case OP_ACOS:  return acos(num_1);
+        case OP_ATAN:  return atan(num_1);
+        case OP_ACOT:  return M_PI / 2 - atan(num_1);
+        case OP_SINH:  return sinh(num_1);
+        case OP_COSH:  return cosh(num_1);
+        case OP_TANH:  return tanh(num_1);
+        case OP_COTH:  return -1 / tanh(num_1);
+        case OP_EXP:   return exp(num_1);
+        case OP_LN:    return log(num_1);
 
         default:
             fprintf(stderr, "Calculate_tree: unknown operator\n");

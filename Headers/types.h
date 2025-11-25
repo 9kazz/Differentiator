@@ -11,13 +11,21 @@ enum Operators {
     OP_LOG   =  4,
     OP_POW   =  5,
     OP_UNARY =  5, // before OP_UNAR -- binary operators, after OP_UNAR -- unary operators
-    OP_SIN   =  6,
-    OP_COS   =  7,
-    OP_TAN   =  8,
-    OP_SH    =  9,
-    OP_CH    = 10,
-    OP_EXP   = 11,
-    OP_LN    = 12
+    OP_SQRT  =  6,
+    OP_SIN   =  7,
+    OP_COS   =  8,
+    OP_TAN   =  9,
+    OP_COT   = 10,
+    OP_ASIN  = 11,
+    OP_ACOS  = 12,
+    OP_ATAN  = 13,
+    OP_ACOT  = 14,
+    OP_SINH  = 15,
+    OP_COSH  = 16,
+    OP_TANH  = 17,
+    OP_COTH  = 18,
+    OP_EXP   = 19,
+    OP_LN    = 20
 };
 
 enum Data_Type {
