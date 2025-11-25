@@ -31,7 +31,7 @@
 #define cpy_L                          Node_Copy( LEFT(node)  )
 #define cpy_R                          Node_Copy( RIGHT(node) )
 #define _neg_(expression)              CTOR_MUL( Node_Ctor(TYPE_NUM, (NodeData_t) {.num = -1}, NULL, NULL),  expression)           
-#define CTOR_CONST(number)             Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
+#define CTOR_CONST(number)             Node_Ctor(TYPE_NUM,  (NodeData_t) {.num = number}, NULL, NULL)
 
 Tree_t* Create_Derivated_Tree(Tree_t* tree, const char* var, Print_mode mode) {
     assert(tree);
@@ -60,15 +60,14 @@ TreeNode_t* Derivation_func(TreeNode_t* node, const char* var, Print_mode mode) 
 
     else if ( TYPE(node) == TYPE_OPER) 
         returned_node = Derivate_Operator(new_node, var, mode);
-
-        
-    ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivation process"); )
     
     returned_node = Optimization_Func(returned_node);
 
-    if (mode == PRINT)
+    if (mode == PRINT) {
+        Graphic_Dump_Tree(returned_node, "Derivation process");
         Dump_Dif_Process_to_LaTeX(node, returned_node, var);    
-
+    }
+    
     return returned_node;
 }
 

@@ -33,11 +33,15 @@ int main() {
 
     Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", "x0");
 
-    // TreeNode_t* n_dif_tree = Higher_Order_Deriv(ROOT(tree_from_disk), 4);
+    // TreeNode_t* n_dif_tree = Higher_Order_Deriv(ROOT(tree_from_disk), "x", 2);
     // Graphic_Dump_Tree(n_dif_tree, "Tree after N deriv");
     // Node_Dtor(n_dif_tree);
 
+    // TreeNode_t* taylor_tree = Taylor_Series_Expansion( ROOT(tree_from_disk), "x", "x0", 2);
+    // ONDEBUG( Graphic_Dump_Tree(taylor_tree, "Taylor"); )
+
     Tree_Dtor(dif_tree);
+    // Node_Dtor(taylor_tree);
     Tree_Dtor(tree_from_disk);
 
     atexit(Logfile_close);

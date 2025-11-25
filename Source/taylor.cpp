@@ -18,14 +18,50 @@
 #define CTOR_SUB(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SUB}, left_son, right_son)
 #define CTOR_MUL(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_MUL}, left_son, right_son)
 #define CTOR_POW(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_POW}, left_son, right_son)
-#define CTOR_CONST(number)             Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
+#define CTOR_CONST(number)             Node_Ctor(TYPE_NUM,  (NodeData_t) {.num  = number},  NULL, NULL)
+#define CTOR_VAR(var_name)             Node_Ctor(TYPE_VAR,  (NodeData_t) {.var  = Get_Var_Ptr(var_name)},  NULL, NULL)
 
-// TreeNode_t* One_Series_Term(TreeNode_t* deriv_node) {
-//     assert(deriv_node);
+TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+    assert(deriv_node);
+    assert(var);
+    assert(point);
 
+    TreeNode_t* result_tree = CTOR_CONST( Calculate_Tree(deriv_node, var, point) );
 
+    for (int der_num = 1; der_num <= order; der_num++) {
+        result_tree = CTOR_ADD( result_tree,
+                                One_Series_Term(deriv_node, var, point, der_num) );
+    }
 
-// }
+    return result_tree;
+}
+
+TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+    assert(deriv_node);
+    assert(var);
+    assert(point);
+
+    double coef = Taylor_Coef(deriv_node, var, point, order);
+
+    return CTOR_MUL( CTOR_CONST(coef), 
+                     CTOR_POW( CTOR_SUB( CTOR_VAR(var),
+                                         CTOR_VAR(point) ),
+                               CTOR_CONST(order) ) );
+}
+
+double Taylor_Coef(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+    assert(deriv_node);
+    assert(var);
+    assert(point);
+
+    TreeNode_t* dif_tree = Higher_Order_Deriv(deriv_node, var, order);
+
+    double result = Calculate_Tree(dif_tree, var, point) / Factorial(order);
+
+    Node_Dtor(dif_tree);
+    
+    return result;
+}
 
 TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, const char* var, int order) {
     assert(node);

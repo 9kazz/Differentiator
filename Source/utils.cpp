@@ -134,3 +134,16 @@ double Get_Var_Value(const char* var_name) {
     fprintf(stderr, "Get_Var_Value: incorrect variable name\n");
     return NAN;     
 }
+
+VarArr_t* Get_Var_Ptr(const char* var_name) {
+    assert(var_name);
+
+    for (size_t idx = 0; idx < VAR_COUNT; idx++) 
+    {
+        if (strcmp(var_name, Var_info_arr[idx].name) == 0)
+            return &Var_info_arr[idx];
+    }
+
+    fprintf(stderr, "Get_Var_Value: incorrect variable name\n");
+    return NULL;   
+}
