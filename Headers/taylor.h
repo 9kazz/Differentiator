@@ -6,7 +6,7 @@
 #include "Logfile.h"
 #include "types.h"
 
-TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, int order);
+TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, const char* var, int order);
 int         Factorial(int num);
 
 #endif

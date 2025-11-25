@@ -27,7 +27,7 @@
 
 // }
 
-TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, int order) {
+TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, const char* var, int order) {
     assert(node);
 
     TreeNode_t* result_node = node;
@@ -35,7 +35,7 @@ TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, int order) {
 
     for (int dif_order = 0; dif_order < order; dif_order++) {
         temp = result_node;
-        result_node = Derivation_func(result_node, NOT_PRINT);
+        result_node = Derivation_func(result_node, var, NOT_PRINT);
 
         if (temp != node && temp != NULL)
             Node_Dtor(temp);

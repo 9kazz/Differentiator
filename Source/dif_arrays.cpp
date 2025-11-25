@@ -5,7 +5,7 @@
 #include "types.h"
 
 const int OPER_COUNT = 21;
-const int VAR_COUNT  = 3;
+const int VAR_COUNT  =  6;
 
 #define ONE_OPER_INFO(name, symbol, prio)     \
     {#name, #symbol, OP_##name, prio}
@@ -37,6 +37,9 @@ OperArr_t Oper_info_arr[OPER_COUNT] = {
 
 VarArr_t Var_info_arr[VAR_COUNT] = {
     {"x", 13},
-    {"y", 0},
-    {"z", 0}
+    {"y",  0},
+    {"z",  0},
+    {"x0", 7},
+    {"y0", 0},
+    {"z0", 0}
 };

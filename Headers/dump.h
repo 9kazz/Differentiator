@@ -60,7 +60,7 @@ const int MAX_DUMP_INFO_LEN = 256;
     Graphic_Dump_Node(tree, dump_info_str);                                                                                                      \
     }
 
-Tree_t*   Create_Derivated_Tree_Doc (Tree_t* tree);
+Tree_t*   Create_Derivated_Tree_Doc (Tree_t* tree, const char* var, const char* point);
 
 TreeErr_t Graphic_Dump_Tree         (const TreeNode_t* root, const char* dump_info);
 TreeErr_t Print_Tree_to_Graphviz    (const TreeNode_t* root, FILE* output_file);
@@ -72,7 +72,7 @@ TreeErr_t Dump_disk_buffer          (char* disk_buffer, size_t cur_pos, size_t s
 
 TreeErr_t Dump_Tree_to_LaTeX        (TreeNode_t* tree_root);
 TreeErr_t Dump_Node_to_LaTeX        (TreeNode_t* node);
-TreeErr_t Dump_Dif_Process_to_LaTeX (TreeNode_t* func_node, TreeNode_t* dif_node);
+TreeErr_t Dump_Dif_Process_to_LaTeX (TreeNode_t* func_node, TreeNode_t* dif_node, const char* var);
 
 Bools     Put_Brackets_If_Need      (TreeNode_t* node, Brackets type);
 Bools     If_need_Brackets          (TreeNode_t* node);

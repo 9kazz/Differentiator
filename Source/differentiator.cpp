@@ -26,24 +26,24 @@
 #define CTOR_COSH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COSH}, left_son, NULL)
 #define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)    
 #define CTOR_EXP(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_EXP}, left_son, NULL)
-#define dif_L                          Derivation_func( LEFT(node),  mode )
-#define dif_R                          Derivation_func( RIGHT(node), mode )
+#define dif_L                          Derivation_func( LEFT(node),  var, mode )
+#define dif_R                          Derivation_func( RIGHT(node), var, mode )
 #define cpy_L                          Node_Copy( LEFT(node)  )
 #define cpy_R                          Node_Copy( RIGHT(node) )
 #define _neg_(expression)              CTOR_MUL( Node_Ctor(TYPE_NUM, (NodeData_t) {.num = -1}, NULL, NULL),  expression)           
 #define CTOR_CONST(number)             Node_Ctor(TYPE_NUM, (NodeData_t) {.num = number}, NULL, NULL)
 
-Tree_t* Create_Derivated_Tree(Tree_t* tree, Print_mode mode) {
+Tree_t* Create_Derivated_Tree(Tree_t* tree, const char* var, Print_mode mode) {
     assert(tree);
 
     TreeNode_t* tree_root = ROOT(tree);
 
-    TreeNode_t* new_root  = Derivation_func(tree_root, mode);
+    TreeNode_t* new_root  = Derivation_func(tree_root, var, mode);
   
     return Tree_Ctor(new_root);
 }
 
-TreeNode_t* Derivation_func(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Derivation_func(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     TreeNode_t* new_node      = Optimization_Func(node);
@@ -56,10 +56,10 @@ TreeNode_t* Derivation_func(TreeNode_t* node, Print_mode mode) {
     }
 
     else if ( TYPE(node) != TYPE_OPER)
-        returned_node = Elementory_Derivate(new_node, mode);
+        returned_node = Elementory_Derivate(new_node,var, mode);
 
     else if ( TYPE(node) == TYPE_OPER) 
-        returned_node = Derivate_Operator(new_node, mode);
+        returned_node = Derivate_Operator(new_node, var, mode);
 
         
     ONDEBUG( Graphic_Dump_Tree(returned_node, "Derivation process"); )
@@ -67,12 +67,12 @@ TreeNode_t* Derivation_func(TreeNode_t* node, Print_mode mode) {
     returned_node = Optimization_Func(returned_node);
 
     if (mode == PRINT)
-        Dump_Dif_Process_to_LaTeX(node, returned_node);    
+        Dump_Dif_Process_to_LaTeX(node, returned_node, var);    
 
     return returned_node;
 }
 
-TreeNode_t* Derivate_Operator(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Derivate_Operator(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     if ( TYPE(node) != TYPE_OPER ) {
@@ -83,25 +83,25 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node, Print_mode mode) {
     switch ( D_OPER(node) )
     {
     case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
-        return Arifmetic_Derivate(node, mode);
+        return Arifmetic_Derivate(node, var, mode);
 
     case OP_SIN: case OP_COS: case OP_TAN: case OP_COT:
-        return Trigonometric_Derivate(node, mode);
+        return Trigonometric_Derivate(node, var, mode);
 
     case OP_ASIN: case OP_ACOS: case OP_ATAN: case OP_ACOT:
-        return Arc_trigonometric_Derivate(node, mode);
+        return Arc_trigonometric_Derivate(node, var, mode);
 
     case OP_SINH: case OP_COSH: case OP_TANH: case OP_COTH: 
-        return Hyperbolic_Derivate(node, mode);
+        return Hyperbolic_Derivate(node, var, mode);
 
     case OP_POW:
-        return Power_Derivate(node, mode);
+        return Power_Derivate(node, var, mode);
 
     case OP_LN: case OP_LOG:
-        return Logarithmic_Derivate(node, mode);
+        return Logarithmic_Derivate(node, var, mode);
 
     case OP_EXP:
-        return Exponent_Derivate(node, mode);
+        return Exponent_Derivate(node, var, mode);
 
     default:
         break;
@@ -111,7 +111,7 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Arifmetic_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Arifmetic_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     switch ( D_OPER(node) )
@@ -142,7 +142,7 @@ TreeNode_t* Arifmetic_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Power_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Power_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     if ( D_OPER(node) != OP_POW) {
@@ -178,7 +178,7 @@ TreeNode_t* Power_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Trigonometric_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Trigonometric_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     switch ( D_OPER(node) )
@@ -207,7 +207,7 @@ TreeNode_t* Trigonometric_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Arc_trigonometric_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Arc_trigonometric_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     switch ( D_OPER(node) )
@@ -245,7 +245,7 @@ TreeNode_t* Arc_trigonometric_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Hyperbolic_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Hyperbolic_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     switch ( D_OPER(node) )
@@ -274,7 +274,7 @@ TreeNode_t* Hyperbolic_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Logarithmic_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Logarithmic_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM)
@@ -299,7 +299,7 @@ TreeNode_t* Logarithmic_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Exponent_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Exponent_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     if ( D_OPER(node) != OP_EXP) {
@@ -318,7 +318,7 @@ TreeNode_t* Exponent_Derivate(TreeNode_t* node, Print_mode mode) {
     return NULL;
 }
 
-TreeNode_t* Elementory_Derivate(TreeNode_t* node, Print_mode mode) {
+TreeNode_t* Elementory_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
 
     if ( TYPE(node) == TYPE_OPER) {
@@ -329,7 +329,7 @@ TreeNode_t* Elementory_Derivate(TreeNode_t* node, Print_mode mode) {
     NodeData_t dif_node_data; 
     memset(&dif_node_data, 0, sizeof(dif_node_data));
 
-    if (TYPE(node) == TYPE_VAR  &&  strcmp( D_VAR_NAME(node), "x" ) == 0) 
+    if (TYPE(node) == TYPE_VAR  &&  strcmp( D_VAR_NAME(node), var ) == 0) 
         dif_node_data.num = 1;
 
     else
@@ -338,8 +338,13 @@ TreeNode_t* Elementory_Derivate(TreeNode_t* node, Print_mode mode) {
     return Node_Ctor(TYPE_NUM, dif_node_data, NULL, NULL);
 }
 
-double Calculate_Tree(TreeNode_t* node) {
+double Calculate_Tree(TreeNode_t* node, const char* var, const char* point) {
     assert(node);
+
+    if ( XOR(var == NULL, point == NULL) ) {
+        fprintf(stderr, "Calculate_tree: NULL pointer to var or point\n");
+        return NAN;
+    }
 
     double num_1 = 0;
     double num_2 = 0;
@@ -347,47 +352,59 @@ double Calculate_Tree(TreeNode_t* node) {
     if ( TYPE(node) == TYPE_NUM) {
         return D_NUM(node);
 
-    } else if ( TYPE(node) == TYPE_VAR) {
-        return D_VAR_VAL(node);
-
     } else if ( TYPE(node) == TYPE_OPER) {
-        num_1 = Calculate_Tree( LEFT(node) );
+        num_1 = Calculate_Tree(LEFT(node), var, point);
 
         if ( RIGHT(node) )
-            num_2 = Calculate_Tree( RIGHT(node) );
+            num_2 = Calculate_Tree(RIGHT(node), var, point);
 
-        switch ( D_OPER(node) )
-        {
+        return Calculate_Oper( D_OPER(node), num_1, num_2);
 
-        case OP_ADD:   return num_1 + num_2;
-        case OP_SUB:   return num_1 - num_2;
-        case OP_MUL:   return num_1 * num_2;
-        case OP_DIV:   return num_1 / num_2;
-        case OP_LOG:   return log(num_1) / log(num_2);
-        case OP_POW:   return pow(num_1, num_2);
-        case OP_SQRT:  return sqrt(num_1);
-        case OP_SIN:   return sin(num_1);
-        case OP_COS:   return cos(num_1);
-        case OP_TAN:   return tan(num_1);
-        case OP_COT:   return 1 / tan(num_1);
-        case OP_ASIN:  return asin(num_1);
-        case OP_ACOS:  return acos(num_1);
-        case OP_ATAN:  return atan(num_1);
-        case OP_ACOT:  return M_PI / 2 - atan(num_1);
-        case OP_SINH:  return sinh(num_1);
-        case OP_COSH:  return cosh(num_1);
-        case OP_TANH:  return tanh(num_1);
-        case OP_COTH:  return -1 / tanh(num_1);
-        case OP_EXP:   return exp(num_1);
-        case OP_LN:    return log(num_1);
+    } else if (TYPE(node) == TYPE_VAR && var == NULL && point == NULL) {
+        return D_VAR_VAL(node);
+        
+    } else if (TYPE(node) == TYPE_VAR && strcmp(D_VAR_NAME(node), var) == 0 ) {
+        return Get_Var_Value(point);
 
-        default:
-            fprintf(stderr, "Calculate_tree: unknown operator\n");
-            break;
-        }
+    } else if ( TYPE(node) == TYPE_VAR) {
+        return D_VAR_VAL(node);
     }
-    
+
     fprintf(stderr, "Calculate_tree: unknown type\n");
+    return NAN;
+}
+
+double Calculate_Oper(Operators oper, double num_1, double num_2) {
+
+    switch (oper)
+    {
+    case OP_ADD:   return num_1 + num_2;
+    case OP_SUB:   return num_1 - num_2;
+    case OP_MUL:   return num_1 * num_2;
+    case OP_DIV:   return num_1 / num_2;
+    case OP_LOG:   return log(num_1) / log(num_2);
+    case OP_POW:   return pow(num_1, num_2);
+    case OP_SQRT:  return sqrt(num_1);
+    case OP_SIN:   return sin(num_1);
+    case OP_COS:   return cos(num_1);
+    case OP_TAN:   return tan(num_1);
+    case OP_COT:   return 1 / tan(num_1);
+    case OP_ASIN:  return asin(num_1);
+    case OP_ACOS:  return acos(num_1);
+    case OP_ATAN:  return atan(num_1);
+    case OP_ACOT:  return M_PI / 2 - atan(num_1);
+    case OP_SINH:  return sinh(num_1);
+    case OP_COSH:  return cosh(num_1);
+    case OP_TANH:  return tanh(num_1);
+    case OP_COTH:  return -1 / tanh(num_1);
+    case OP_EXP:   return exp(num_1);
+    case OP_LN:    return log(num_1);
+
+    default:
+        fprintf(stderr, "Calculate_Oper: unknown operator\n");
+        break;
+    }
+
     return NAN;
 }
 

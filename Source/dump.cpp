@@ -25,50 +25,52 @@
 #define DISK_BUF(tree)   tree->disk->buffer
 #define DISK_SIZE(tree)  tree->disk->size
 
-Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree) {
+#define PRINTF_LOG(format, ...)  fprintf(Tex_Log, format, ##__VA_ARGS__);
 
-    fprintf(Tex_Log, "\\documentclass{article}\n");
-    fprintf(Tex_Log, "\\usepackage{amsmath}\n\\usepackage[T2A]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage[russian]{babel}\n");
-    fprintf(Tex_Log, "\\begin{document}\n");
+Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* point) {
 
-    //------------------------------------------------------------------------------------------------------------------------------------------
-
-    fprintf(Tex_Log, "\\begin{titlepage}\n\\centering\n");
-    fprintf(Tex_Log, "{\\LARGE\\bfseries Краткое пособие по призыву Сатаны в домашних условиях\\par}\n");
-    fprintf(Tex_Log, "\\vspace{1cm}");
-    fprintf(Tex_Log, "{\\large Казунин Георгий\\par}\n");
-    fprintf(Tex_Log, "{\\large Студент 1 курса ФРКТ МФТИ\\par}\n");
-    fprintf(Tex_Log, "\\vfill\n");
-    fprintf(Tex_Log, "{\\large 2025\par}\n");
-    fprintf(Tex_Log, "\\end{titlepage}\n\n");
+    PRINTF_LOG("\\documentclass{article}\n");
+    PRINTF_LOG("\\usepackage{amsmath}\n\\usepackage[T2A]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage[russian]{babel}\n");
+    PRINTF_LOG("\\begin{document}\n");
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
-    fprintf(Tex_Log, "\\section{Найдем производную функции} $f(x) = ");
+    PRINTF_LOG("\\begin{titlepage}\n\\centering\n");
+    PRINTF_LOG("{\\LARGE\\bfseries Краткое пособие по призыву Сатаны в домашних условиях\\par}\n");
+    PRINTF_LOG("\\vspace{1cm}");
+    PRINTF_LOG("{\\large Казунин Георгий\\par}\n");
+    PRINTF_LOG("{\\large Студент 1 курса ФРКТ МФТИ\\par}\n");
+    PRINTF_LOG("\\vfill\n");
+    PRINTF_LOG("{\\large 2025\\par}\n");
+    PRINTF_LOG("\\end{titlepage}\n\n");
+
+    //------------------------------------------------------------------------------------------------------------------------------------------
+
+    PRINTF_LOG("\\section{Найдем производную функции} $f(%s) = ", var);
     Dump_Node_to_LaTeX( ROOT(tree) );
-    fprintf(Tex_Log, "$\n\\newline\\newline\n");
+    PRINTF_LOG("$\n\\newline\\newline\n");
 
-    fprintf(Tex_Log, "Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{dx} f(x) =");
-    TreeNode_t* temp_dif_tree = Derivation_func(ROOT(tree), NOT_PRINT);
+    PRINTF_LOG("Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{d%s} f(%s) =", var, var);
+    TreeNode_t* temp_dif_tree = Derivation_func(ROOT(tree), var, NOT_PRINT);
     Dump_Node_to_LaTeX(temp_dif_tree);
     Node_Dtor(temp_dif_tree);
-    fprintf(Tex_Log, "$\n\\newline\\newline\n");
+    PRINTF_LOG("$\n\\newline\\newline\n");
 
-    fprintf(Tex_Log, "Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение\\newline\n");
-    Tree_t* Derivated_tree = Create_Derivated_Tree(tree, PRINT);
+    PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение\\newline\n");
+    Tree_t* Derivated_tree = Create_Derivated_Tree(tree, var, PRINT);
     Graphic_Dump_Tree( ROOT(Derivated_tree), "Derivated tree");
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
-    fprintf(Tex_Log, "\\section{Вычислим значение производной в точке $%s_{0}$}\n", Var_info_arr[0].name);
+    PRINTF_LOG("\\section{Вычислим значение производной в точке $%s$}\n", point);
 
-    fprintf(Tex_Log, "\\newline $\\frac{d}{dx} f(x) = \n");
+    PRINTF_LOG("\\newline $\\frac{d}{d%s} f(%s) = \n", var, var);
     Dump_Node_to_LaTeX( ROOT(Derivated_tree) );
-    fprintf(Tex_Log, "$, $ x_{0} = %lg$\n\\newline\n", Var_info_arr[0].value);
+    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point, Get_Var_Value(point));
 
-    fprintf(Tex_Log, "\\newlineЗначение производной в точке равно %lg\n", Calculate_Tree( ROOT(Derivated_tree) ) );
+    PRINTF_LOG("\\newlineЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
 
-    fprintf(Tex_Log, "\n\\end{document}\n");    
+    PRINTF_LOG("\n\\end{document}\n");    
 
     return Derivated_tree;    
 }
@@ -239,29 +241,29 @@ TreeErr_t Dump_disk_buffer (char* disk_buffer, size_t cur_pos, size_t size_of_fi
 TreeErr_t Dump_Tree_to_LaTeX(TreeNode_t* tree_root) {
     assert(tree_root);
 
-    fprintf(Tex_Log, "\\documentclass{article}\n");
-    fprintf(Tex_Log, "\\usepackage{amsmath}\n");
-    fprintf(Tex_Log, "\\begin{document}\n");
+    PRINTF_LOG("\\documentclass{article}\n");
+    PRINTF_LOG("\\usepackage{amsmath}\n");
+    PRINTF_LOG("\\begin{document}\n");
 
-    fprintf(Tex_Log, "\\newline \\left(");
+    PRINTF_LOG("\\newline \\left(");
     Dump_Node_to_LaTeX(tree_root);
-    fprintf(Tex_Log, "\\right) $\n");
+    PRINTF_LOG("\\right) $\n");
 
-    fprintf(Tex_Log, "\n\\end{document}\n");
+    PRINTF_LOG("\n\\end{document}\n");
 
     return END_WITH_SUC;
 }
 
-TreeErr_t Dump_Dif_Process_to_LaTeX(TreeNode_t* func_node, TreeNode_t* dif_node) {
+TreeErr_t Dump_Dif_Process_to_LaTeX(TreeNode_t* func_node, TreeNode_t* dif_node, const char* var) {
     assert(func_node);
     assert(dif_node);
 
-    fprintf(Tex_Log, "\\newline$ \\frac{d}{dx} \\left(");
+    PRINTF_LOG("\\newline$ \\frac{d}{d%s} \\left(", var);
     Dump_Node_to_LaTeX(func_node);
-    fprintf(Tex_Log, "\\right)");
-    fprintf(Tex_Log, " = ");
+    PRINTF_LOG("\\right)");
+    PRINTF_LOG(" = ");
     Dump_Node_to_LaTeX(dif_node);
-    fprintf(Tex_Log, "$\\newline\n");
+    PRINTF_LOG("$\\newline\n");
 
     return END_WITH_SUC;
 }
@@ -269,15 +271,15 @@ TreeErr_t Dump_Dif_Process_to_LaTeX(TreeNode_t* func_node, TreeNode_t* dif_node)
 #define PRINT_BIN_OPER(symbol)          \
     Put_Brackets_If_Need(node, OPEN);   \
     Dump_Node_to_LaTeX( LEFT(node)  );  \
-    fprintf(Tex_Log, symbol);           \
+    PRINTF_LOG(symbol);           \
     Dump_Node_to_LaTeX( RIGHT(node) );  \
     Put_Brackets_If_Need(node, CLOSE);  
 
 #define PRINT_UNARY_OPER(symbol)        \
-    fprintf(Tex_Log, symbol);           \
-    fprintf(Tex_Log, "\\left(");        \
+    PRINTF_LOG(symbol);           \
+    PRINTF_LOG("\\left(");        \
     Dump_Node_to_LaTeX( LEFT(node)  );  \
-    fprintf(Tex_Log, "\\right)");
+    PRINTF_LOG("\\right)");
 
 TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
     assert(node);
@@ -285,11 +287,11 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
     switch ( TYPE(node) )
     {
     case TYPE_NUM:
-        fprintf(Tex_Log, "%lg", D_NUM(node));
+        PRINTF_LOG("%lg", D_NUM(node));
         break;
 
     case TYPE_VAR:
-        fprintf(Tex_Log, "%s", D_VAR_NAME(node));
+        PRINTF_LOG("%s", D_VAR_NAME(node));
         break;
     
     case TYPE_OPER:
@@ -301,25 +303,25 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
         case OP_MUL:   PRINT_BIN_OPER(" \\cdot ");      break;
 
         case OP_DIV:
-            fprintf(Tex_Log, "\\frac{");
+            PRINTF_LOG("\\frac{");
             Dump_Node_to_LaTeX( LEFT(node)  );
-            fprintf(Tex_Log, "}{");
+            PRINTF_LOG("}{");
             Dump_Node_to_LaTeX( RIGHT(node) );
-            fprintf(Tex_Log, "}");
+            PRINTF_LOG("}");
             break;
 
         case OP_LOG:
-            fprintf(Tex_Log, "\\log_{");
+            PRINTF_LOG("\\log_{");
             Dump_Node_to_LaTeX( LEFT(node)  );
-            fprintf(Tex_Log, "}\\left(");
+            PRINTF_LOG("}\\left(");
             Dump_Node_to_LaTeX( RIGHT(node) );
-            fprintf(Tex_Log, "}\\right)");
+            PRINTF_LOG("}\\right)");
             break;
 
         case OP_POW:
-            fprintf(Tex_Log, "{");
+            PRINTF_LOG("{");
             PRINT_BIN_OPER("}^{");
-            fprintf(Tex_Log, "}");
+            PRINTF_LOG("}");
             break;
 
         case OP_SQRT:  PRINT_UNARY_OPER("\\sqrt");      break;
@@ -341,7 +343,7 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
 
         case OP_EXP:   
             PRINT_UNARY_OPER("e^{"); 
-            fprintf(Tex_Log, "}");
+            PRINTF_LOG("}");
             break;
 
         case OP_LN:   PRINT_UNARY_OPER("\\ln");         break;
@@ -366,8 +368,8 @@ Bools Put_Brackets_If_Need(TreeNode_t* node, Brackets type) {
     if ( If_need_Brackets(node) ) 
     {
 
-        if (type == OPEN)   fprintf(Tex_Log, "(");
-        if (type == CLOSE)  fprintf(Tex_Log, ")");
+        if (type == OPEN)   PRINTF_LOG("(");
+        if (type == CLOSE)  PRINTF_LOG(")");
 
         return TRUE;
     }
@@ -393,3 +395,4 @@ Bools If_need_Brackets(TreeNode_t* node) {
     return FALSE;
 }
 
+#undef PRINTF_LOG

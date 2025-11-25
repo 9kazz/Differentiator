@@ -31,7 +31,7 @@ int main() {
     ROOT(tree_from_disk) = Optimization_Func(ROOT(tree_from_disk));
     ONDEBUG( Graphic_Dump_Tree(ROOT(tree_from_disk), "Tree after optimization"); )
 
-    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk);
+    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", "x0");
 
     // TreeNode_t* n_dif_tree = Higher_Order_Deriv(ROOT(tree_from_disk), 4);
     // Graphic_Dump_Tree(n_dif_tree, "Tree after N deriv");

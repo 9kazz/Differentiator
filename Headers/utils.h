@@ -15,6 +15,7 @@ Bools     Is_value_eq    (TreeNode_t* node, NodeSon son, double value);
 Bools     Is_type_num    (TreeNode_t* node, NodeSon son);
 Compare   Double_compare (double num_1, double num_2);
 double    Set_Var_Value  (const char* var_name, double new_value);
+double    Get_Var_Value  (const char* var_name);
 
 #define SAFE_CALLOC(name, size_of_buf, el_type)                                                             \
     el_type* temp_##name = (el_type*) calloc(size_of_buf, sizeof(el_type));                                 \
@@ -51,6 +52,9 @@ double    Set_Var_Value  (const char* var_name, double new_value);
                                                                                                                                             \
     if (fread_check_##file < count_of_elem)                                                                                                 \
         fprintf(stderr, "Warning: error in fread or fread did not read any symbols (%s in %s:%d)\n", __func__, __FILE__, __LINE__);         \
+
+#define XOR(logic_1, logic_2)                                       \
+    ( (logic_1) && ! (logic_2) ) || ( ! (logic_1) && (logic_2) )
 
 #define DATA(node)       node->data
 #define D_OPER(node)     node->data.oper
