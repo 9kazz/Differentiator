@@ -48,14 +48,14 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree) {
     Dump_Node_to_LaTeX( ROOT(tree) );
     fprintf(Tex_Log, "$\n\\newline\\newline\n");
 
-    fprintf(Tex_Log, "Внимательный читатель сразу заметит, что производная данной функции есть ни что иное как \n$ \\frac{d}{dx} f(x) =");
-    TreeNode_t* temp_dif_tree = Derivation_func( ROOT(tree) );
+    fprintf(Tex_Log, "Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{dx} f(x) =");
+    TreeNode_t* temp_dif_tree = Derivation_func(ROOT(tree), NOT_PRINT);
     Dump_Node_to_LaTeX(temp_dif_tree);
     Node_Dtor(temp_dif_tree);
     fprintf(Tex_Log, "$\n\\newline\\newline\n");
 
-    fprintf(Tex_Log, "Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение\n");
-    Tree_t* Derivated_tree = Create_Derivated_Tree(tree);
+    fprintf(Tex_Log, "Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение\\newline\n");
+    Tree_t* Derivated_tree = Create_Derivated_Tree(tree, PRINT);
     Graphic_Dump_Tree( ROOT(Derivated_tree), "Derivated tree");
 
     //------------------------------------------------------------------------------------------------------------------------------------------

@@ -66,6 +66,11 @@ enum Brackets {
     CLOSE = 0
 };
 
+enum Print_mode {
+    PRINT     = 1,
+    NOT_PRINT = 0
+};
+
 enum OperPrio {
     PRIO_ONE   = 1,
     PRIO_TWO   = 2,

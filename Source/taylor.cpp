@@ -35,7 +35,7 @@ TreeNode_t* Higher_Order_Deriv(TreeNode_t* node, int order) {
 
     for (int dif_order = 0; dif_order < order; dif_order++) {
         temp = result_node;
-        result_node = Derivation_func(result_node);
+        result_node = Derivation_func(result_node, NOT_PRINT);
 
         if (temp != node && temp != NULL)
             Node_Dtor(temp);
