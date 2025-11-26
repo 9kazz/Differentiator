@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <string.h>
+#include <math.h>
 
 #include "types.h"
 #include "Logfile.h"
@@ -28,14 +29,17 @@
 
 #define PRINTF_LOG(format, ...)  fprintf(Tex_Log, format, ##__VA_ARGS__);
 
-Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* point) {
+Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
     assert(tree);
     assert(var);
-    assert(point);
+    assert( ! isnan(point));
     
     const int TAYLOR_ORDER = 5;
 
-    double point_val = Get_Var_Value(point);
+    const char* postfix = "_{0}";
+    SAFE_CALLOC(point_name, strlen(var) + strlen(postfix) + 1, char);
+    strcpy(point_name, var);
+    point_name = strcat(point_name, postfix);
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -72,19 +76,19 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
-    PRINTF_LOG("\\section{Вычислим значение производной в точке $%s$}\n", point);
+    PRINTF_LOG("\\section{Вычислим значение производной в точке $%s$}\n", point_name);
 
     PRINTF_LOG("\\newlineЗначение столь тревиального выражение без труда можно сосчитать в уме, что и предлагается сделать любопытному читателю в качестве несложного упражнения.\n");
 
     PRINTF_LOG("\\newline\\newline $\\frac{d}{d%s} f(%s) = \n", var, var);
     Dump_Node_to_LaTeX( ROOT(Derivated_tree) );
-    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point, point_val);
+    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point_name, point);
 
     PRINTF_LOG("\\newline\nЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
-    PRINTF_LOG("\\section{Разложим функцию в ряд Тейлора в окрестности точки $%s$}\n", point);
+    PRINTF_LOG("\\section{Разложим функцию в ряд Тейлора в окрестности точки $%s$}\n", point_name);
 
     PRINTF_LOG("\\newline\nПозволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.");
 
@@ -93,10 +97,10 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
     PRINTF_LOG("\\newline\\newline $ f(%s) = \n", var);
     Dump_Node_to_LaTeX(Taylor_tree);
 
-    if ( Double_compare(point_val, 0) == EQUAL ) {
-        PRINTF_LOG(" + o(%s^{%d})$, $ %s = %lg$ \n\\newline\n", var, TAYLOR_ORDER, point, point_val);
+    if ( Double_compare(point, 0) == EQUAL ) {
+        PRINTF_LOG(" + o(%s^{%d})$, $ %s = %lg$ \n\\newline\n", var, TAYLOR_ORDER, point_name, point);
     } else {
-        PRINTF_LOG(" + o((%s - %lg)^{%d})$, $ %s = %lg$ \n\\newline\n", var, point_val, TAYLOR_ORDER, point, point_val);
+        PRINTF_LOG(" + o((%s - %lg)^{%d})$, $ %s = %lg$ \n\\newline\n", var, point, TAYLOR_ORDER, point_name, point);
     }
 
     Node_Dtor(Taylor_tree);
@@ -104,6 +108,8 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\n\\end{document}\n");    
+
+    free(point_name);
 
     return Derivated_tree;    
 }

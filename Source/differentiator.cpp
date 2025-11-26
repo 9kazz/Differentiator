@@ -337,10 +337,10 @@ TreeNode_t* Elementory_Derivate(TreeNode_t* node, const char* var, Print_mode mo
     return Node_Ctor(TYPE_NUM, dif_node_data, NULL, NULL);
 }
 
-double Calculate_Tree(TreeNode_t* node, const char* var, const char* point) {
+double Calculate_Tree(TreeNode_t* node, const char* var, double point) {
     assert(node);
 
-    if ( XOR(var == NULL, point == NULL) ) {
+    if ( XOR(var == NULL, isnan(point)) ) {
         fprintf(stderr, "Calculate_tree: NULL pointer to var or point\n");
         return NAN;
     }
@@ -359,11 +359,11 @@ double Calculate_Tree(TreeNode_t* node, const char* var, const char* point) {
 
         return Calculate_Oper( D_OPER(node), num_1, num_2);
 
-    } else if (TYPE(node) == TYPE_VAR && var == NULL && point == NULL) {
+    } else if (TYPE(node) == TYPE_VAR && var == NULL && isnan(point)) {
         return D_VAR_VAL(node);
         
     } else if (TYPE(node) == TYPE_VAR && strcmp(D_VAR_NAME(node), var) == 0 ) {
-        return Get_Var_Value(point);
+        return point;
 
     } else if ( TYPE(node) == TYPE_VAR) {
         return D_VAR_VAL(node);

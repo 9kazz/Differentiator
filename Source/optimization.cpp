@@ -66,7 +66,7 @@ TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
 
     if ( Is_unary_oper(D_OPER(node)) && Is_type_num(node, SON_L) )
     {
-        new_num = Calculate_Tree(node, NULL, NULL);
+        new_num = Calculate_Tree(node, NULL, NAN);
         
         CTOR_FOLDED_NODE(new_num)
     }
@@ -74,7 +74,7 @@ TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     else if ( ! Is_unary_oper(D_OPER(node)) && Is_type_num(node, SON_L) 
                                             && Is_type_num(node, SON_R) )
     {
-        new_num = Calculate_Tree(node, NULL, NULL);
+        new_num = Calculate_Tree(node, NULL, NAN);
 
         CTOR_FOLDED_NODE(new_num)
     }

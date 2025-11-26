@@ -20,7 +20,7 @@ TreeNode_t* Exponent_Derivate          (TreeNode_t* node, const char* var, Print
 
 TreeNode_t* Elementory_Derivate        (TreeNode_t* node, const char* var, Print_mode mode);
 
-double      Calculate_Tree             (TreeNode_t* node, const char* var, const char* point);
+double      Calculate_Tree             (TreeNode_t* node, const char* var, double point);
 double      Calculate_Oper             (Operators   oper, double num_1,    double num_2);
 
 #endif

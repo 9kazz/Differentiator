@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <string.h>
+#include <math.h>
 
 #include "types.h"
 #include "Logfile.h"
@@ -21,10 +22,10 @@
 #define CTOR_CONST(number)             Node_Ctor(TYPE_NUM,  (NodeData_t) {.num  = number},  NULL, NULL)
 #define CTOR_VAR(var_name)             Node_Ctor(TYPE_VAR,  (NodeData_t) {.var  = Get_Var_Ptr(var_name)},  NULL, NULL)
 
-TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, double point, int order) {
     assert(deriv_node);
     assert(var);
-    assert(point);
+    assert( ! isnan(point));
 
     TreeNode_t* result_tree = CTOR_CONST( Calculate_Tree(deriv_node, var, point) );
 
@@ -34,28 +35,27 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, con
     }
 
     result_tree = Optimization_Func(result_tree);
-    
+
     return result_tree;
 }
 
-TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double point, int order) {
     assert(deriv_node);
     assert(var);
-    assert(point);
+    assert( ! isnan(point));
 
-    double coef      = Taylor_Coef(deriv_node, var, point, order);
-    double point_val = Get_Var_Value(point);
+    double coef = Taylor_Coef(deriv_node, var, point, order);
 
     return CTOR_MUL( CTOR_CONST(coef), 
                      CTOR_POW( CTOR_SUB( CTOR_VAR(var),
-                                         CTOR_CONST(point_val) ),
+                                         CTOR_CONST(point) ),
                                CTOR_CONST(order) ) );
 }
 
-double Taylor_Coef(TreeNode_t* deriv_node, const char* var, const char* point, int order) {
+double Taylor_Coef(TreeNode_t* deriv_node, const char* var, double point, int order) {
     assert(deriv_node);
     assert(var);
-    assert(point);
+    assert( ! isnan(point));
 
     TreeNode_t* dif_tree = Higher_Order_Deriv(deriv_node, var, order);
 

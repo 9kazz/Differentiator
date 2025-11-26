@@ -31,7 +31,7 @@ int main() {
     ROOT(tree_from_disk) = Optimization_Func(ROOT(tree_from_disk));
     ONDEBUG( Graphic_Dump_Tree(ROOT(tree_from_disk), "Tree after optimization"); )
 
-    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", "x_{0}");
+    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", 7);
 
     // TreeNode_t* n_dif_tree = Higher_Order_Deriv(ROOT(tree_from_disk), "x", 2);
     // Graphic_Dump_Tree(n_dif_tree, "Tree after N deriv");
@@ -43,6 +43,12 @@ int main() {
     Tree_Dtor(dif_tree);
     // Node_Dtor(taylor_tree);
     Tree_Dtor(tree_from_disk);
+
+    // system("gnuplot -e \""
+    //    "set terminal png;"
+    //    "set output 'dump_files/plot_image.png';"
+    //    "plot 'dump_files/plot_data.txt' with lines title 'sin(x)';"
+    //    "\"");
 
     atexit(Logfile_close);
     return 0;
