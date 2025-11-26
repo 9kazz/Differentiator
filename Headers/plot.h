@@ -6,5 +6,8 @@
 #include "Logfile.h"
 #include "types.h"
 
+TreeErr_t Create_Plot_Func_and_Deriv (TreeNode_t* tree_root, TreeNode_t* deriv_tree_root, const char* var, double domain_min, double domain_max);
+
+TreeErr_t Create_Func_Plot_Data      (FILE* plot_data, TreeNode_t* tree_root, const char* var, double domain_min, double domain_max);
 
 #endif

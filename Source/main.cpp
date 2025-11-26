@@ -13,6 +13,7 @@
 #include "differentiator.h"
 #include "optimization.h"
 #include "taylor.h"
+#include "plot.h"
 
 FILE* Logfile = fopen("Logfile.htm", "w");
 FILE* Tex_Log = fopen("LaTeX.tex",   "w");
@@ -43,12 +44,6 @@ int main() {
     Tree_Dtor(dif_tree);
     // Node_Dtor(taylor_tree);
     Tree_Dtor(tree_from_disk);
-
-    // system("gnuplot -e \""
-    //    "set terminal png;"
-    //    "set output 'dump_files/plot_image.png';"
-    //    "plot 'dump_files/plot_data.txt' with lines title 'sin(x)';"
-    //    "\"");
 
     atexit(Logfile_close);
     return 0;
