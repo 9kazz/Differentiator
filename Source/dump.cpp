@@ -51,7 +51,7 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
     PRINTF_LOG("{\\large Казунин Георгий\\par}\n");
     PRINTF_LOG("{\\large Студент 1 курса ФРКТ МФТИ\\par}\n");
     PRINTF_LOG("\\vfill\n");
-    PRINTF_LOG("{\\large 2025\\par}\n");
+    PRINTF_LOG("{\\large " __TIME__ ", " __DATE__ " \\par}\n");
     PRINTF_LOG("\\end{titlepage}\n\n");
 
     //------------------------------------------------------------------------------------------------------------------------------------------
