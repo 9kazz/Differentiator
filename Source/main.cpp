@@ -14,6 +14,7 @@
 #include "optimization.h"
 #include "taylor.h"
 #include "plot.h"
+#include "document.h"
 
 FILE* Logfile = fopen("Logfile.htm", "w");
 FILE* Tex_Log = fopen("LaTeX.tex",   "w");

@@ -41,7 +41,7 @@ TreeErr_t Create_Plot_Func_and_Deriv(TreeNode_t* tree_root, TreeNode_t* deriv_tr
         "set xlabel 'X';"
         "set ylabel 'Y';"
         "set grid;"
-        "plot 'dump_files/plot_data.txt' index 0 with lines title 'f', 'dump_files/plot_data.txt' index 1 with lines title 'dfdx';"
+        "plot 'dump_files/plot_data.txt' index 0 with lines title 'f', 'dump_files/plot_data.txt' index 1 with lines title 'df/dx';"
         "\"");
 
     return END_WITH_SUC;

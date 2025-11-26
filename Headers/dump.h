@@ -60,8 +60,6 @@ const int MAX_DUMP_INFO_LEN = 256;
     Graphic_Dump_Node(tree, dump_info_str);                                                                                                      \
     }
 
-Tree_t*   Create_Derivated_Tree_Doc (Tree_t* tree, const char* var, double point);
-
 TreeErr_t Graphic_Dump_Tree         (const TreeNode_t* root, const char* dump_info);
 TreeErr_t Print_Tree_to_Graphviz    (const TreeNode_t* root, FILE* output_file);
 TreeErr_t Print_Node_to_Graphviz    (const TreeNode_t* node, FILE* output_file);
