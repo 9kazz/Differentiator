@@ -107,40 +107,40 @@ TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     switch ( D_OPER(node) )
     {
     case OP_ADD:
-        if ( Is_value_eq(node, SON_L, 0) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
-        if ( Is_value_eq(node, SON_R, 0) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 0, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
         break;
 
     case OP_SUB:
-        if ( Is_value_eq(node, SON_R, 0) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 0, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
         break;
 
     case OP_MUL:
-        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
-        if ( Is_value_eq(node, SON_L, 1) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 1, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 1, EQUAL) )  { DEL_USELESS_OPER(SON_L);  return result_node; }
 
-        if ( Is_value_eq(node, SON_R, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
-        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);      return result_node; }
 
         break;
 
     case OP_DIV:
-        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
-        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);     return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 1, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);     return result_node; }
 
         break;
 
     case OP_POW:
-        if ( Is_value_eq(node, SON_R, 1) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
-        if ( Is_value_eq(node, SON_R, 0) )  { CTOR_FOLDED_NODE(1);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 1, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
+        if ( Compare_Son_with_Num(node, SON_R, 0, EQUAL) )  { CTOR_FOLDED_NODE(1);      return result_node; }
 
-        if ( Is_value_eq(node, SON_L, 1) )  { CTOR_FOLDED_NODE(1);      return result_node; }
-        if ( Is_value_eq(node, SON_L, 0) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 1, EQUAL) )  { CTOR_FOLDED_NODE(1);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);      return result_node; }
 
         break;
 
     case OP_LOG:
-        if ( Is_value_eq(node, SON_L, 1) )  { CTOR_FOLDED_NODE(0);      return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 1, EQUAL) )  { CTOR_FOLDED_NODE(0);      return result_node; }
         break;
 
     default:

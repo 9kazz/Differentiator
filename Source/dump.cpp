@@ -12,6 +12,7 @@
 #include "dump.h"
 #include "differentiator.h"
 #include "optimization.h"
+#include "taylor.h"
 
 #define D_OPER(node)     node->data.oper
 #define D_NUM(node)      node->data.num
@@ -28,6 +29,15 @@
 #define PRINTF_LOG(format, ...)  fprintf(Tex_Log, format, ##__VA_ARGS__);
 
 Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* point) {
+    assert(tree);
+    assert(var);
+    assert(point);
+    
+    const int TAYLOR_ORDER = 5;
+
+    double point_val = Get_Var_Value(point);
+
+    //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\\documentclass{article}\n");
     PRINTF_LOG("\\usepackage{amsmath}\n\\usepackage[T2A]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage[russian]{babel}\n");
@@ -56,7 +66,7 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
     Node_Dtor(temp_dif_tree);
     PRINTF_LOG("$\n\\newline\\newline\n");
 
-    PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение\\newline\n");
+    PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.\\newline\n");
     Tree_t* Derivated_tree = Create_Derivated_Tree(tree, var, PRINT);
     Graphic_Dump_Tree( ROOT(Derivated_tree), "Derivated tree");
 
@@ -64,11 +74,34 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, const char* poi
 
     PRINTF_LOG("\\section{Вычислим значение производной в точке $%s$}\n", point);
 
-    PRINTF_LOG("\\newline $\\frac{d}{d%s} f(%s) = \n", var, var);
-    Dump_Node_to_LaTeX( ROOT(Derivated_tree) );
-    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point, Get_Var_Value(point));
+    PRINTF_LOG("\\newlineЗначение столь тревиального выражение без труда можно сосчитать в уме, что и предлагается сделать любопытному читателю в качестве несложного упражнения.\n");
 
-    PRINTF_LOG("\\newlineЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
+    PRINTF_LOG("\\newline\\newline $\\frac{d}{d%s} f(%s) = \n", var, var);
+    Dump_Node_to_LaTeX( ROOT(Derivated_tree) );
+    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point, point_val);
+
+    PRINTF_LOG("\\newline\nЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
+
+    //------------------------------------------------------------------------------------------------------------------------------------------
+
+    PRINTF_LOG("\\section{Разложим функцию в ряд Тейлора в окрестности точки $%s$}\n", point);
+
+    PRINTF_LOG("\\newline\nПозволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.");
+
+    TreeNode_t* Taylor_tree = Taylor_Series_Expansion( ROOT(tree), var, point, TAYLOR_ORDER);
+
+    PRINTF_LOG("\\newline\\newline $ f(%s) = \n", var);
+    Dump_Node_to_LaTeX(Taylor_tree);
+
+    if ( Double_compare(point_val, 0) == EQUAL ) {
+        PRINTF_LOG(" + o(%s^{%d})$, $ %s = %lg$ \n\\newline\n", var, TAYLOR_ORDER, point, point_val);
+    } else {
+        PRINTF_LOG(" + o((%s - %lg)^{%d})$, $ %s = %lg$ \n\\newline\n", var, point_val, TAYLOR_ORDER, point, point_val);
+    }
+
+    Node_Dtor(Taylor_tree);
+
+    //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\n\\end{document}\n");    
 
@@ -388,6 +421,10 @@ Bools If_need_Brackets(TreeNode_t* node) {
 
     if ( D_OPER( PARENT(node) ) == OP_DIV)
         return FALSE;
+
+    if ( D_OPER(node) == OP_MUL && 
+       ( Compare_Son_with_Num(node, SON_L, 0, LESS) || Compare_Son_with_Num(node, SON_R, 0, LESS) ) )
+       return TRUE;
 
     if ( PRIO( PARENT(node) ) > PRIO(node) )
         return TRUE;

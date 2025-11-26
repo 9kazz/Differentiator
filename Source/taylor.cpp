@@ -33,6 +33,8 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, con
                                 One_Series_Term(deriv_node, var, point, der_num) );
     }
 
+    result_tree = Optimization_Func(result_tree);
+    
     return result_tree;
 }
 
@@ -41,11 +43,12 @@ TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, const char*
     assert(var);
     assert(point);
 
-    double coef = Taylor_Coef(deriv_node, var, point, order);
+    double coef      = Taylor_Coef(deriv_node, var, point, order);
+    double point_val = Get_Var_Value(point);
 
     return CTOR_MUL( CTOR_CONST(coef), 
                      CTOR_POW( CTOR_SUB( CTOR_VAR(var),
-                                         CTOR_VAR(point) ),
+                                         CTOR_CONST(point_val) ),
                                CTOR_CONST(order) ) );
 }
 
@@ -59,7 +62,7 @@ double Taylor_Coef(TreeNode_t* deriv_node, const char* var, const char* point, i
     double result = Calculate_Tree(dif_tree, var, point) / Factorial(order);
 
     Node_Dtor(dif_tree);
-    
+
     return result;
 }
 

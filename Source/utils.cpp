@@ -48,10 +48,11 @@ ArgsCount Is_unary_oper(Operators oper_code) {
     return TWO_ARG;
 }
 
-Bools Is_value_eq(TreeNode_t* node, NodeSon son, double value) {
+Bools Compare_Son_with_Num(TreeNode_t* node, NodeSon son, double value, Compare relation) {
     assert(node);
 
     TreeNode_t* son_node = NULL;
+    Bools       result   = FALSE;
 
     if (son == SON_L) 
         son_node = LEFT(node);
@@ -70,7 +71,18 @@ Bools Is_value_eq(TreeNode_t* node, NodeSon son, double value) {
     if ( TYPE(son_node) != TYPE_NUM )
         return FALSE;
 
-    return ( Double_compare( D_NUM(son_node), value ) == EQUAL ) ? TRUE : FALSE;
+
+    if (relation == EQUAL) {
+        result = ( Double_compare( D_NUM(son_node), value ) == EQUAL ) ? TRUE : FALSE;
+
+    } else if (relation == MORE) {
+        result = ( Double_compare( D_NUM(son_node), value ) == MORE ) ? TRUE : FALSE;
+    
+    } else {
+        result = ( Double_compare( D_NUM(son_node), value ) == LESS ) ? TRUE : FALSE;
+    }
+
+    return result;
 }
 
 Bools Is_type_num(TreeNode_t* node, NodeSon son) {
