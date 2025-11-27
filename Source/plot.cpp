@@ -14,9 +14,9 @@
 #include "optimization.h"
 #include "plot.h"
 
-TreeErr_t Create_Plot_Func_and_Deriv(TreeNode_t* tree_root, TreeNode_t* deriv_tree_root, 
+TreeErr_t Create_Plot_Func_and_Deriv(TreeNode_t* tree_root, TreeNode_t* deriv_tree_root, TreeNode_t* Taylor_tree_root,
                                      const char* var,       
-                                     double domain_min, double domain_max)
+                                     double point, double range)
 {
     assert(deriv_tree_root);
     assert(tree_root);
@@ -24,13 +24,25 @@ TreeErr_t Create_Plot_Func_and_Deriv(TreeNode_t* tree_root, TreeNode_t* deriv_tr
 
     SAFE_FOPEN(plot_data, "dump_files/plot_data.txt", "w");
 
+    double func_in_point = Calculate_Tree(tree_root, var, point);
+
     fprintf(plot_data, "# f(%s)\n", var);
-    Create_Func_Plot_Data(plot_data, tree_root, var, domain_min, domain_max);
+    Create_Func_Plot_Data(plot_data, tree_root, var, point, range);
     
     fprintf(plot_data, "\n\n");
 
-    fprintf(plot_data, "# f`(%s)\n", var);
-    Create_Func_Plot_Data(plot_data, deriv_tree_root, var, domain_min, domain_max);    
+    fprintf(plot_data, "# df/d%s\n", var);
+    Create_Func_Plot_Data(plot_data, deriv_tree_root, var, point, range);    
+
+    fprintf(plot_data, "\n\n");
+
+    fprintf(plot_data, "# P(%s)\n", var);
+    Create_Func_Plot_Data(plot_data, Taylor_tree_root, var, point, range);    
+
+    fprintf(plot_data, "\n\n");
+
+    fprintf(plot_data, "# Central point(%lg, %lg)\n", point, func_in_point);
+    fprintf(plot_data, "%lg\t%lg", point, func_in_point);
 
     fclose(plot_data);
 
@@ -41,33 +53,21 @@ TreeErr_t Create_Plot_Func_and_Deriv(TreeNode_t* tree_root, TreeNode_t* deriv_tr
         "set xlabel 'X';"
         "set ylabel 'Y';"
         "set grid;"
-        "plot 'dump_files/plot_data.txt' index 0 with lines title 'f', 'dump_files/plot_data.txt' index 1 with lines title 'df/dx';"
+        "plot 'dump_files/plot_data.txt' index 0 with lines linewidth 2 linecolor 'red' title 'f', 'dump_files/plot_data.txt' index 1 with lines linewidth 2 title 'df/dx', 'dump_files/plot_data.txt' index 2 with lines linewidth 2 title 'P(x)', 'dump_files/plot_data.txt' index 3 with points pointtype 7 pointsize 1.5 linecolor 'red' linewidth 1 title 'Central point';"
         "\"");
 
     return END_WITH_SUC;
 }
 
-TreeErr_t Create_Func_Plot_Data(FILE* plot_data, TreeNode_t* tree_root, const char* var, double domain_min, double domain_max) {
+TreeErr_t Create_Func_Plot_Data(FILE* plot_data, TreeNode_t* tree_root, const char* var, double point, double range) {
     assert(plot_data);
     assert(tree_root);
     assert(var);
 
-    if ( Double_compare(domain_min, domain_max) == EQUAL ) {
-        fprintf(stderr, "Create_Func_Plot: incorrect domain value: domain_min = domain_max\n");
-        return END_WITH_ERR;
-    }
-
-    if ( Double_compare(domain_min, domain_max) == MORE ) {
-        fprintf(stderr, "Create_Func_Plot: incorrect domain value: domain_min > domain_max\n");
-        double temp = domain_max;
-        domain_max  = domain_min;
-        domain_min  = temp;
-    }
-
     const int    POINT_AMOUNT = 1000;
-    const double STEP         = (domain_max - domain_min) / POINT_AMOUNT;
+    const double STEP         = range / (0.5 * POINT_AMOUNT);
 
-    for (double cur_x = domain_min, cur_y = 0; cur_x <= domain_max; cur_x += STEP) {
+    for (double cur_x = point - range, cur_y = 0; cur_x <= point + range; cur_x += STEP) {
 
         cur_y = Calculate_Tree(tree_root, var, cur_x);
 

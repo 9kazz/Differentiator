@@ -36,9 +36,8 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
     assert(var);
     assert( ! isnan(point));
     
-    const int    TAYLOR_ORDER =  5;
-    const double DOMAIN_MIN   = -5;
-    const double DOMAIN_MAX   =  5;
+    const int    TAYLOR_ORDER = 5;
+    const double RANGE        = 5;
 
     const char* postfix = "_{0}";
     SAFE_CALLOC(point_name, strlen(var) + strlen(postfix) + 1, char);
@@ -107,8 +106,6 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
         PRINTF_LOG(" + o((%s - %lg)^{%d})$, $ %s = %lg$ \n\\newline\n", var, point, TAYLOR_ORDER, point_name, point);
     }
 
-    Node_Dtor(Taylor_tree);
-
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\\section{Построение графиков}\n");
@@ -119,12 +116,13 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
                           "чтобы лучше усвоить данный навык и ощутить всю мощь развитого в этой статье математического аппарата.\n");
 
     PRINTF_LOG("\\begin{figure}\n\\centering\n\\includegraphics[scale = 1]{plot_image.png}\n\\caption{График функции и ее производной}\n\\end{figure}");            
-    Create_Plot_Func_and_Deriv(ROOT(tree), ROOT(Derivated_tree), var, DOMAIN_MIN, DOMAIN_MAX);
+    Create_Plot_Func_and_Deriv(ROOT(tree), ROOT(Derivated_tree), Taylor_tree, var, point, RANGE);
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\n\\end{document}\n");    
 
+    Node_Dtor(Taylor_tree);
     free(point_name);
 
     return Derivated_tree;    

@@ -66,7 +66,7 @@ TreeNode_t* Node_Ctor_empty(void) {
 
     SAFE_CALLOC(node, 1, TreeNode_t)
 
-    TYPE(node)   = TYPE_UNKNOWM; 
+    TYPE(node)   = TYPE_UNKNOWN; 
 
     LEFT(node)   = NULL;
     RIGHT(node)  = NULL;

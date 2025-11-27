@@ -29,7 +29,7 @@ enum Operators {
 };
 
 enum Data_Type {
-    TYPE_UNKNOWM = 0,
+    TYPE_UNKNOWN = 0, // RENAME
     TYPE_OPER    = 1,
     TYPE_NUM     = 2,
     TYPE_VAR     = 3

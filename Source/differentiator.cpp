@@ -49,14 +49,14 @@ TreeNode_t* Derivation_func(TreeNode_t* node, const char* var, Print_mode mode) 
     TreeNode_t* new_node      = Optimization_Func(node);
     TreeNode_t* returned_node = new_node;
 
-    if ( TYPE(node) == TYPE_UNKNOWM) 
+    if ( TYPE(node) == TYPE_UNKNOWN) 
     {
         fprintf(stderr, "Derivation_func: unknown type\n");
         return NULL;
     }
 
     else if ( TYPE(node) != TYPE_OPER)
-        returned_node = Elementory_Derivate(new_node,var, mode);
+        returned_node = Elementory_Derivate(new_node, var, mode);
 
     else if ( TYPE(node) == TYPE_OPER) 
         returned_node = Derivate_Operator(new_node, var, mode);

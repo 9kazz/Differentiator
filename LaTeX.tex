@@ -11,41 +11,71 @@
 \vspace{1cm}{\large Казунин Георгий\par}
 {\large Студент 1 курса ФРКТ МФТИ\par}
 \vfill
-{\large 17:27:41, Nov 26 2025 \par}
+{\large 13:22:13, Nov 27 2025 \par}
 \end{titlepage}
 
-\section{Найдем производную функции} $f(x) = {x}^{3}+\cos\left(x\right)$
+\section{Найдем производную функции} $f(x) = e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \sin\left(\frac{1}{{x}^{2}+0.01}\right)$
 \newline\newline
 Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как 
-$ \frac{d}{dx} f(x) ={x}^{2} \cdot 3+(-1 \cdot \sin\left(x\right))$
+$ \frac{d}{dx} f(x) =e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)} \cdot \sin\left(\frac{1}{{x}^{2}+0.01}\right)+e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \cos\left(\frac{1}{{x}^{2}+0.01}\right) \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}$
 \newline\newline
 Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.\newline
 \begin{equation}
-\frac{d}{dx} \left(x\right) = 1
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(\cos\left(x\right)\right) = -1 \cdot \sin\left(x\right)
+\frac{d}{dx} \left(0.01\right) = 0
 \end{equation}
 \begin{equation}
 \frac{d}{dx} \left(x\right) = 1
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left({x}^{3}\right) = {x}^{2} \cdot 3
+\frac{d}{dx} \left({x}^{2}\right) = x \cdot 2
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left({x}^{3}+\cos\left(x\right)\right) = {x}^{2} \cdot 3+(-1 \cdot \sin\left(x\right))
+\frac{d}{dx} \left({x}^{2}+0.01\right) = x \cdot 2
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(1\right) = 0
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(\frac{1}{{x}^{2}+0.01}\right) = \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(\sin\left(\frac{1}{{x}^{2}+0.01}\right)\right) = \cos\left(\frac{1}{{x}^{2}+0.01}\right) \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(0.01\right) = 0
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(x\right) = 1
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left({x}^{2}\right) = x \cdot 2
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left({x}^{2}+0.01\right) = x \cdot 2
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(1\right) = 0
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(\frac{1}{{x}^{2}+0.01}\right) = \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(e^{\left(\frac{1}{{x}^{2}+0.01}\right)}\right) = e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \sin\left(\frac{1}{{x}^{2}+0.01}\right)\right) = e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)} \cdot \sin\left(\frac{1}{{x}^{2}+0.01}\right)+e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \cos\left(\frac{1}{{x}^{2}+0.01}\right) \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}
 \end{equation}
 \section{Вычислим значение производной в точке $x_{0}$}
 \newlineЗначение столь тревиального выражение без труда можно сосчитать в уме, что и предлагается сделать любопытному читателю в качестве несложного упражнения.
 \newline\newline $\frac{d}{dx} f(x) = 
-{x}^{2} \cdot 3+(-1 \cdot \sin\left(x\right))$, $ x_{0} = 7$
+e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)} \cdot \sin\left(\frac{1}{{x}^{2}+0.01}\right)+e^{\left(\frac{1}{{x}^{2}+0.01}\right)} \cdot \cos\left(\frac{1}{{x}^{2}+0.01}\right) \cdot \frac{0-x \cdot 2}{({x}^{2}+0.01) \cdot ({x}^{2}+0.01)}$, $ x_{0} = 7$
 \newline
 \newline
-Значение производной в точке равно 146.343
+Значение производной в точке равно -0.0060688
 \section{Разложим функцию в ряд Тейлора в окрестности точки $x_{0}$}
 \newline
 Позволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.\newline\newline $ f(x) = 
-343.754+146.343 \cdot (x-7)+20.623 \cdot {(x-7)}^{2}+1.1095 \cdot {(x-7)}^{3}+0.0314126 \cdot {(x-7)}^{4}+(-0.00547489 \cdot {(x-7)}^{5}) + o((x - 7)^{5})$, $ x_{0} = 7$ 
+0.0208232+(-0.0060688 \cdot (x-7))+0.00133477 \cdot {(x-7)}^{2}+(-0.000262473 \cdot {(x-7)}^{3})+4.86495e-05 \cdot {(x-7)}^{4}+(-8.6993e-06 \cdot {(x-7)}^{5}) + o((x - 7)^{5})$, $ x_{0} = 7$ 
 \newline
 \section{Построение графиков}
 \newline

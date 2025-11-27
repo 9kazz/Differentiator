@@ -48,7 +48,7 @@ TreeNode_t* Create_Node_from_disk(size_t* cur_pos, Disk_t* disk_buf) {
         TreeNode_t* new_node = Node_Ctor_empty();
         (*cur_pos)++ ;
 
-        Data_Type type = TYPE_UNKNOWM;
+        Data_Type type = TYPE_UNKNOWN;
         char* data_str = Read_Node_Data_from_disk(cur_pos, disk_buf);
 
         DATA(new_node) = Identify_Data_type(data_str, &type);
