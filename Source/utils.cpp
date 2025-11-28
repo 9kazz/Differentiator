@@ -150,12 +150,37 @@ double Get_Var_Value(const char* var_name) {
 VarArr_t* Get_Var_Ptr(const char* var_name) {
     assert(var_name);
 
+    int var_ansi = *var_name;
+
     for (size_t idx = 0; idx < VAR_COUNT; idx++) 
     {
-        if (strcmp(var_name, Var_info_arr[idx].name) == 0)
+        if (*(Var_info_arr[idx].name) == var_ansi)
             return &Var_info_arr[idx];
     }
 
     fprintf(stderr, "Get_Var_Value: incorrect variable name\n");
     return NULL;   
+}
+
+double make_double(int decim, int fract) {
+    
+    if (decim < 0) {
+        fprintf(stderr, "make_double: decimal part is negative\n");
+        decim = -decim;
+    }
+
+    if (fract < 0) {
+        fprintf(stderr, "make_double: fractional part is negative\n");
+        fract = -fract;
+    }
+
+    double result = fract;
+
+    while(result >= 1) {
+        result /= 10;
+    }
+
+    result += decim;
+
+    return result;    
 }

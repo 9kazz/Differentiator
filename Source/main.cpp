@@ -28,7 +28,7 @@ int main() {
     assert(Logfile);
 
     Tree_t* tree_from_disk = Create_Tree_from_disk("disk_input.txt");
-    Graphic_Dump_Tree( ROOT(tree_from_disk) , "Tree created from disk: " __FILE__);
+    assert( ROOT(tree_from_disk) ); Graphic_Dump_Tree( ROOT(tree_from_disk) , "Tree created from disk: " __FILE__);
 
     ROOT(tree_from_disk) = Optimization_Func(ROOT(tree_from_disk));
     ONDEBUG( Graphic_Dump_Tree(ROOT(tree_from_disk), "Tree after optimization"); )

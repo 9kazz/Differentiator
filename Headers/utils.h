@@ -17,6 +17,7 @@ Compare   Double_compare       (double num_1, double num_2);
 double    Set_Var_Value        (const char* var_name, double new_value);
 double    Get_Var_Value        (const char* var_name);
 VarArr_t* Get_Var_Ptr          (const char* var_name);
+double    make_double          (int decim, int fract);
 
 #define SAFE_CALLOC(name, size_of_buf, el_type)                                                             \
     el_type* temp_##name = (el_type*) calloc(size_of_buf, sizeof(el_type));                                 \
@@ -72,5 +73,6 @@ VarArr_t* Get_Var_Ptr          (const char* var_name);
 #define DISK(tree)       tree->disk
 #define DISK_BUF(tree)   tree->disk->buffer
 #define DISK_SIZE(tree)  tree->disk->size
+#define VAR(var_ptr)     *(var_ptr->name)
 
 #endif

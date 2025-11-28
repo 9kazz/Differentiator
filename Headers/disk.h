@@ -13,14 +13,17 @@ enum is_nil {
 
 Tree_t*     Create_Tree_from_disk     (const char* input_file_name);
 
-TreeNode_t* Create_Node_from_disk     (size_t* cur_pos, Disk_t* buffer);
-char*       Read_Node_Data_from_disk  (size_t* cur_pos, Disk_t* buffer);
-NodeData_t  Identify_Data_type        (char* data_str, Data_Type* type);
-
 Disk_t*     Create_tree_buf_from_disk (FILE* input_file);
 
-int         Is_nil (size_t cur_pos, Disk_t* buffer);
+TreeNode_t* Get_General  (char** str);
+TreeNode_t* Get_Equation (char** str);
+TreeNode_t* Get_Term     (char** str);
+TreeNode_t* Get_Power    (char** str);
+TreeNode_t* Get_Primary  (char** str);
+TreeNode_t* Get_Unary    (char** str);
+TreeNode_t* Get_Variable (char** str, char* var_str);
+TreeNode_t* Get_Number   (char** str);
 
-TreeErr_t   Dump_Node_preorder (const TreeNode_t* node, FILE* output_file);
+Operators   Identify_Oper(char* str);
 
 #endif

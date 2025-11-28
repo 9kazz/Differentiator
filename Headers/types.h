@@ -4,6 +4,8 @@
 #include <stdio.h>
 
 enum Operators {
+    OP_UNKNOWN = -1,
+    
     OP_ADD   =  0,
     OP_SUB   =  1,
     OP_MUL   =  2,
