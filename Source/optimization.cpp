@@ -25,11 +25,11 @@
         RIGHT(node) = NULL;          \
         *Tree_was_Changed = TRUE;
 
-#define DEL_USELESS_OPER(side)                                           \
-        result_node = ( side == SON_L ) ? RIGHT(node) : LEFT(node);      \
-        free(( side == SON_L ) ? LEFT(node) : RIGHT(node));              \
-        PARENT(( side == SON_L ) ? RIGHT(node) : LEFT(node)) = NULL;     \
-        free(node);                                                      \
+#define DEL_USELESS_OPER(side)                                                    \
+        result_node = (side == SON_L) ? RIGHT(node) : LEFT(node);                 \
+        free( ( side == SON_L ) ? LEFT(node) : RIGHT(node) );                     \
+        ( ( side == SON_L ) ? RIGHT(node) : LEFT(node) )->parent = PARENT(node);  \
+        free(node);                                                               \
         *Tree_was_Changed = TRUE;
 
 

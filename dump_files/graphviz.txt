@@ -3,14 +3,8 @@ digraph Tree {
 	node [shape = Mrecord, style = "filled",  fillcolor = red, color = darkred, width = 1, height = 1];
 	edge [color = "black"];
 
-	node_1680 [label = " { type: VAR | val: 13 ('x') | ptr: 0x504000000690 | par: 0x5040000006d0 | {<left> 0 | <right> 0}}", rank = 3, fillcolor = "#ff83a0ff", color = "#a40e5eff"]
-	node_1616 [label = " { type: NUM | val: 5 | ptr: 0x504000000650 | par: 0x5040000006d0 | {<left> 0 | <right> 0}}", rank = 3, fillcolor = "#C0C0FF", color = darkblue]
-	node_1744 [label = " { type: OPER | val: ADD | ptr: 0x5040000006d0 | par: 0x504000000750 | {<left> 0x504000000690 | <right> 0x504000000650}}", rank = 2, fillcolor = "#C0FFC0", color = darkgreen]
-	node_1744: <left> -> node_1680 [dir = both]
-	node_1744: <right> -> node_1616 [dir = both]
-	node_1360 [label = " { type: NUM | val: 2 | ptr: 0x504000000550 | par: 0x504000000750 | {<left> 0 | <right> 0}}", rank = 2, fillcolor = "#C0C0FF", color = darkblue]
-	node_1872 [label = " { type: OPER | val: MUL | ptr: 0x504000000750 | par: (nil) | {<left> 0x5040000006d0 | <right> 0x504000000550}}", rank = 1, fillcolor = "#C0FFC0", color = darkgreen]
-	node_1872: <left> -> node_1744 [dir = both]
-	node_1872: <right> -> node_1360 [dir = both]
+	node_464 [label = " { type: VAR | val: 13 ('x') | ptr: 0x5040000001d0 | par: 0x504000000210 | {<left> 0 | <right> 0}}", rank = 2, fillcolor = "#ff83a0ff", color = "#a40e5eff"]
+	node_528 [label = " { type: OPER | val: COS | ptr: 0x504000000210 | par: (nil) | {<left> 0x5040000001d0 | <right> 0}}", rank = 1, fillcolor = "#C0FFC0", color = darkgreen]
+	node_528: <left> -> node_464 [dir = both]
 
 }

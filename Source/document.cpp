@@ -63,17 +63,17 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
-    PRINTF_LOG("\\section{Найдем производную функции} $f(%s) = ", var);
+    PRINTF_LOG("\\section{Найдем производную функции}\n\\[\n f(%s) = ", var); Graphic_Dump_Tree(ROOT(tree), "in document 66"); fflush(Logfile);
     Dump_Node_to_LaTeX( ROOT(tree) );
-    PRINTF_LOG("$\n\\newline\\newline\n");
+    PRINTF_LOG("\n\\]\n");
 
-    PRINTF_LOG("Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{d%s} f(%s) =", var, var);
+    PRINTF_LOG("\nВнимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{d%s} f(%s) =", var, var);
     TreeNode_t* temp_dif_tree = Derivation_func(ROOT(tree), var, NOT_PRINT);
     Dump_Node_to_LaTeX(temp_dif_tree);
     Node_Dtor(temp_dif_tree);
-    PRINTF_LOG("$\n\\newline\\newline\n");
+    PRINTF_LOG("$\n");
 
-    PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.\\newline\n");
+    PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.\n");
     Tree_t* Derivated_tree = Create_Derivated_Tree(tree, var, PRINT);
     Graphic_Dump_Tree( ROOT(Derivated_tree), "Derivated tree");
 
@@ -81,46 +81,49 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
 
     PRINTF_LOG("\\section{Вычислим значение производной в точке $%s$}\n", point_name);
 
-    PRINTF_LOG("\\newlineЗначение столь тревиального выражение без труда можно сосчитать в уме, что и предлагается сделать любопытному читателю в качестве несложного упражнения.\n");
+    PRINTF_LOG("\nЗначение столь тревиального выражение без труда можно сосчитать в уме, что и предлагается сделать любопытному читателю в качестве несложного упражнения.\n\n");
 
-    PRINTF_LOG("\\newline\\newline $\\frac{d}{d%s} f(%s) = \n", var, var);
+    PRINTF_LOG("\\[\n\\frac{d}{d%s} f(%s) = \n", var, var);
     Dump_Node_to_LaTeX( ROOT(Derivated_tree) );
-    PRINTF_LOG("$, $ %s = %lg$\n\\newline\n", point_name, point);
+    PRINTF_LOG(", \\text{ где }%s = %lg\n\\]\n\n", point_name, point);
 
-    PRINTF_LOG("\\newline\nЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
+    PRINTF_LOG("\n\nЗначение производной в точке равно %lg\n", Calculate_Tree(ROOT(Derivated_tree), var, point) );
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\\section{Разложим функцию в ряд Тейлора в окрестности точки $%s$}\n", point_name);
 
-    PRINTF_LOG("\\newline\nПозволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.");
+    PRINTF_LOG("\nПозволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.\n\n");
 
     TreeNode_t* Taylor_tree = Taylor_Series_Expansion( ROOT(tree), var, point, TAYLOR_ORDER);
-
-    PRINTF_LOG("\\newline\\newline $ f(%s) = \n", var);
+Graphic_Dump_Tree(Taylor_tree, "taylor");
+    PRINTF_LOG("\n\\[\n f(%s) = \n", var);
     Dump_Node_to_LaTeX(Taylor_tree);
 
     if ( Double_compare(point, 0) == EQUAL ) {
-        PRINTF_LOG(" + o(%s^{%d})$, $ %s = %lg$ \n\\newline\n", var, TAYLOR_ORDER, point_name, point);
+        PRINTF_LOG(" + o(%s^{%d}), \n\\text{ где } %s = %lg \n\\]\n", var, TAYLOR_ORDER, point_name, point);
     } else {
-        PRINTF_LOG(" + o((%s - %lg)^{%d})$, $ %s = %lg$ \n\\newline\n", var, point, TAYLOR_ORDER, point_name, point);
+        PRINTF_LOG(" + o((%s - %lg)^{%d}), \n\\text{ где } %s = %lg\n\\]\n", var, point, TAYLOR_ORDER, point_name, point);
     }
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\\section{Построение графиков}\n");
 
-    PRINTF_LOG("\\newline\nВ силу ограничений, накладываемых особенностями технологий печати литературы, " 
-                          "мы вынуждены использовать компьютерную графику для изображения графиков функций, что, разумеется, является оскорблением науки математического анализа, "
-                          "поэтому мы рекомендуем любознательному читателю построить те же графики самостоятельно, карандашом на миллиметровке, "
-                          "чтобы лучше усвоить данный навык и ощутить всю мощь развитого в этой статье математического аппарата.\n");
+    PRINTF_LOG("\nВ силу ограничений, накладываемых особенностями технологий печати литературы, " 
+               "мы вынуждены использовать компьютерную графику для изображения графиков функций, что, разумеется, является оскорблением науки математического анализа, "
+               "поэтому мы рекомендуем любознательному читателю построить те же графики самостоятельно, карандашом на миллиметровке, "
+               "чтобы лучше усвоить данный навык и ощутить всю мощь развитого в этой статье математического аппарата.\n");
 
-    PRINTF_LOG("\\begin{figure}\n\\centering\n\\includegraphics[scale = 1]{plot_image.png}\n\\caption{График функции и ее производной}\n\\end{figure}");            
+    PRINTF_LOG("\\begin{figure}\n\t\\centering\n\t\\includegraphics[width=1\\textwidth]{dump_files/plot_image.png}\n\t\\caption{График функции и ее производной}\n\t\\end{figure}");            
     Create_Plot_Func_and_Deriv(ROOT(tree), ROOT(Derivated_tree), Taylor_tree, var, point, RANGE);
 
     //------------------------------------------------------------------------------------------------------------------------------------------
 
     PRINTF_LOG("\n\\end{document}\n");    
+
+    fflush(Tex_Log);
+    system("pdflatex LaTeX.tex");
 
     Node_Dtor(Taylor_tree);
     free(point_name);

@@ -153,10 +153,10 @@ TreeNode_t* Power_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
         return CTOR_CONST(0);
 
     else if ( TYPE( LEFT(node) ) != TYPE_NUM && TYPE( RIGHT(node) ) == TYPE_NUM )
-        return CTOR_MUL( CTOR_MUL( CTOR_POW( cpy_L, 
+        return CTOR_MUL( CTOR_MUL(  cpy_R,
+                                    CTOR_POW( cpy_L, 
                                              CTOR_SUB( cpy_R, 
-                                                       CTOR_CONST(1)) ),
-                                   cpy_R ),
+                                                       CTOR_CONST(1)) ) ),
                          dif_L );
 
     else if ( TYPE( LEFT(node) ) == TYPE_NUM && TYPE( RIGHT(node) ) != TYPE_NUM )

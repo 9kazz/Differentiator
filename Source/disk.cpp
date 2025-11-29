@@ -20,12 +20,25 @@
 #define CTOR_DIV(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_DIV}, left_son, right_son)
 #define CTOR_POW(left_son, right_son)  Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_POW}, left_son, right_son)
 #define CTOR_SQRT(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SQRT}, left_son, NULL)
+
 #define CTOR_SIN(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SIN}, left_son, NULL)
 #define CTOR_COS(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COS}, left_son, NULL)
+#define CTOR_TAN(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_TAN}, left_son, NULL)
+#define CTOR_COT(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COT}, left_son, NULL)
+
+#define CTOR_ASIN(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ASIN}, left_son, NULL)
+#define CTOR_ACOS(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ACOS}, left_son, NULL)
+#define CTOR_ATAN(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ATAN}, left_son, NULL)
+#define CTOR_ACOT(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_ACOT}, left_son, NULL)
+
 #define CTOR_SINH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_SINH}, left_son, NULL)
 #define CTOR_COSH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COSH}, left_son, NULL)
-#define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)    
+#define CTOR_TANH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_TANH}, left_son, NULL)
+#define CTOR_COTH(left_son)            Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_COTH}, left_son, NULL)
+
 #define CTOR_EXP(left_son)             Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_EXP}, left_son, NULL)
+#define CTOR_LN(left_son)              Node_Ctor(TYPE_OPER, (NodeData_t) {.oper = OP_LN}, left_son, NULL)    
+
 #define dif_L                          Derivation_func( LEFT(node),  var, mode )
 #define dif_R                          Derivation_func( RIGHT(node), var, mode )
 #define cpy_L                          Node_Copy( LEFT(node)  )
@@ -40,7 +53,7 @@ Tree_t* Create_Tree_from_disk(const char* input_file_name) {
     SAFE_FOPEN(disk_file, input_file_name, "r")
 
     Disk_t* disk_buf = Create_tree_buf_from_disk(disk_file);
-    char* str        = disk_buf->buffer;
+    char*    str     = disk_buf->buffer;
 
     SAFE_CALLOC(tree, 1, Tree_t)
 
@@ -82,7 +95,7 @@ TreeNode_t* Get_General(char** str)
     assert(str);
     assert(*str);    
 
-printf("Gen: %s\n", *str);
+printf("Gen: [%s]\n", *str);
     TreeNode_t* result = Get_Equation(str); 
     
     if (**str != '$') 
@@ -103,10 +116,9 @@ printf("Equ: %s\n", *str);
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
-    TreeNode_t* left_son  = NULL;
     TreeNode_t* right_son = NULL;
       
-    result = left_son = Get_Term(str);
+    result = Get_Term(str);
 
     while(**str == '+' || **str == '-') 
     {
@@ -116,9 +128,9 @@ printf("Equ: %s\n", *str);
         TreeNode_t* right_son = Get_Term(str);
 
         if (oper == '+')  
-            result = CTOR_ADD(left_son, right_son);
+            result = CTOR_ADD(result, right_son);
         else
-            result = CTOR_SUB(left_son, right_son);              
+            result = CTOR_SUB(result, right_son);              
     }
 
     if (str_before == *str) 
@@ -126,7 +138,7 @@ printf("Equ: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-
+printf("Equ out: %s\n", *str);
     return result;
 }
 
@@ -138,10 +150,9 @@ printf("Ter: %s\n", *str);
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
-    TreeNode_t* left_son  = NULL;
     TreeNode_t* right_son = NULL;
       
-    result = left_son = Get_Power(str);
+    result = Get_Power(str);
 
     while(**str == '*' || **str == '/') 
     {
@@ -151,9 +162,9 @@ printf("Ter: %s\n", *str);
         right_son = Get_Power(str);
 
         if (oper == '*')  
-            result = CTOR_MUL(left_son, right_son);
+            result = CTOR_MUL(result, right_son);
         else
-            result = CTOR_DIV(left_son, right_son);
+            result = CTOR_DIV(result, right_son);
     }
 
     if (str_before == *str) 
@@ -161,7 +172,7 @@ printf("Ter: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-
+printf("Ter out: %s\n", *str);
     return result;
 }
 
@@ -173,10 +184,9 @@ printf("Pow: %s\n", *str);
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
-    TreeNode_t* left_son  = NULL;
     TreeNode_t* right_son = NULL;
       
-    result = left_son = Get_Primary(str);
+    result = Get_Primary(str);
 
     if (**str == '^') 
     {
@@ -184,7 +194,7 @@ printf("Pow: %s\n", *str);
 
         right_son = Get_Primary(str);
 
-        result = CTOR_POW(left_son, right_son);
+        result = CTOR_POW(result, right_son);
     }
 
     if (str_before == *str) 
@@ -192,10 +202,16 @@ printf("Pow: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-
+printf("Pow out: %s\n", *str);
     return result;
 }
 
+#define RETURN_WITH_FREE(value_to_return)   \
+    result = (value_to_return);             \
+    free(token);                            \
+    printf("Pri out: %s\n", *str);          \
+    return result;
+    
 TreeNode_t* Get_Primary(char** str) 
 {
     assert(str);
@@ -203,9 +219,7 @@ TreeNode_t* Get_Primary(char** str)
 printf("Pri: %s\n", *str);
     char* str_before = *str;
 
-    TreeNode_t* result    = NULL;
-    TreeNode_t* left_son  = NULL;
-    TreeNode_t* right_son = NULL;
+    TreeNode_t* result = NULL;
 
     if (**str == '(')
     {
@@ -219,57 +233,92 @@ printf("Pri: %s\n", *str);
         }
 
         (*str)++ ;
-
-    } else {
-        result = Get_Unary(str);
+printf("Pri out: %s\n", *str);
+        return result;
     }
-
-    return result;
-}
-
-TreeNode_t* Get_Unary(char** str) 
-{
-    assert(str);
-    assert(*str);
-printf("Una: %s\n", *str);
-    char* str_before = *str;
-
-    TreeNode_t* result   = NULL;
-    TreeNode_t* left_son = NULL;
 
     if ( ! isalpha(**str) )
         return Get_Number(str);
 
-    const int MAX_OPER_LEN = 16;
-    SAFE_CALLOC(oper_str, MAX_OPER_LEN, char)
+    const int MAX_TOKEN_LEN = 64;
+    SAFE_CALLOC(token, MAX_TOKEN_LEN, char)
 
-    size_t len_oper = 0;
-    while ( isalpha( (*str)[len_oper] ) && len_oper < MAX_OPER_LEN ) 
+    size_t cur_token_len = 0;
+
+    while ( isalpha(**str) || isdigit(**str) ||
+            **str == '_'   || **str == '{'   ||  **str == '}' )
     {
-        oper_str[len_oper] = (*str)[len_oper];
-        len_oper++ ;
+        token[cur_token_len++] = **str;
+
+        if (cur_token_len >= MAX_TOKEN_LEN) 
+        {
+            fprintf(stderr, "Get_Primary: token buffer overflow\n");
+            RETURN_WITH_FREE( NULL );
+        }
+
+        (*str)++ ;
     }
 
-    switch (Identify_Oper(oper_str))
+    if (**str == '(') 
     {
-        case OP_UNKNOWN: return Get_Variable(str, oper_str);
-        
-        case OP_EXP:     result = CTOR_EXP(left_son); break; //TODO: left_son
+        RETURN_WITH_FREE( Get_Unary(str, token) );
+    }
 
+    RETURN_WITH_FREE( Get_Variable(str, token) );
+}
+#undef RETURN_WITH_FREE
 
-        default:  
-            result = NULL;
-            fprintf(stderr, "Get_Unary: operation error\n");
+TreeNode_t* Get_Unary(char** str, char* oper_str) 
+{
+    assert(str);
+    assert(*str);
+    assert(oper_str);
+printf("Una: %s\n", *str); printf("una: [%s]\n", oper_str);
+    Operators   oper_code = OP_UNKNOWN;
+    TreeNode_t* left_son  = Get_Equation(str);
+    
+    for (size_t idx = 0; idx < OPER_COUNT; idx++) 
+    {
+        if (strcmp(oper_str, Oper_info_arr[idx].symbol) == 0)
+        {
+            oper_code = Oper_info_arr[idx].code;
             break;
+        }
+    }
+
+    switch (oper_code)
+    {
+        case OP_UNKNOWN: 
+            fprintf(stderr, "Get_Unary: unknown oper\n");
+            return NULL; 
+
+        case OP_SQRT:    return CTOR_SQRT(left_son);
+
+        case OP_SIN:     return CTOR_SIN (left_son);
+        case OP_COS:     return CTOR_COS (left_son);
+        case OP_TAN:     return CTOR_TAN (left_son);
+        case OP_COT:     return CTOR_COT (left_son);
+
+        case OP_ASIN:    return CTOR_ASIN(left_son);
+        case OP_ACOS:    return CTOR_ACOS(left_son);
+        case OP_ATAN:    return CTOR_ATAN(left_son);
+        case OP_ACOT:    return CTOR_ACOT(left_son);
+
+        case OP_SINH:    return CTOR_SINH(left_son);
+        case OP_COSH:    return CTOR_COSH(left_son);
+        case OP_TANH:    return CTOR_TANH(left_son);
+        case OP_COTH:    return CTOR_COTH(left_son);
+
+        case OP_EXP:     return CTOR_EXP (left_son);
+        case OP_LN:      return CTOR_LN  (left_son);
+        
+        default:  
+            fprintf(stderr, "Get_Unary: operation error\n");
+            return NULL;
     }    
 
-    if (str_before == *str) {
-        fprintf(stderr, "Get_Unary: Sintax error\n");
-        return NULL;
-    }
-
-    *str += len_oper;
-    return result;
+printf("Una out: %s\n", *str);
+    return NULL;
 }
 
 TreeNode_t* Get_Variable(char** str, char* var_str) 
@@ -293,9 +342,7 @@ printf("Var: %s\n", *str);
     if ( ! result )
         fprintf(stderr, "Get_Variable: unknown variable\n");
 
-    *str += len_var; 
 printf("Var out: %s\n", *str);
-    free(var_str);
     return result;
 }
 
@@ -354,6 +401,7 @@ Operators Identify_Oper(char* oper_str) {
     return result;
 }
 
+
 #undef CTOR_ADD
 #undef CTOR_SUB
 #undef CTOR_MUL
@@ -361,6 +409,16 @@ Operators Identify_Oper(char* oper_str) {
 #undef CTOR_POW
 #undef CTOR_SIN
 #undef CTOR_COS
+#undef CTOR_TAN
+#undef CTOR_COT
+#undef CTOR_ASIN
+#undef CTOR_ACOS
+#undef CTOR_ATAN
+#undef CTOR_ACOT
+#undef CTOR_SINH
+#undef CTOR_COSH
+#undef CTOR_TANH
+#undef CTOR_COTH
 #undef CTOR_LN
 #undef CTOR_EXP
 #undef cpy_L

@@ -341,7 +341,7 @@ Bools If_need_Brackets(TreeNode_t* node) {
     if ( TYPE(node) != TYPE_OPER )
         return FALSE;
 
-    if ( D_OPER( PARENT(node) ) == OP_DIV)
+       if ( D_OPER( PARENT(node) ) == OP_DIV)
         return FALSE;
 
     if ( D_OPER(node) == OP_MUL && 

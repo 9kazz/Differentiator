@@ -28,12 +28,12 @@ int main() {
     assert(Logfile);
 
     Tree_t* tree_from_disk = Create_Tree_from_disk("disk_input.txt");
-    assert( ROOT(tree_from_disk) ); Graphic_Dump_Tree( ROOT(tree_from_disk) , "Tree created from disk: " __FILE__);
+    Graphic_Dump_Tree( ROOT(tree_from_disk) , "Tree created from disk: " __FILE__);fflush(Logfile);
 
     ROOT(tree_from_disk) = Optimization_Func(ROOT(tree_from_disk));
     ONDEBUG( Graphic_Dump_Tree(ROOT(tree_from_disk), "Tree after optimization"); )
 
-    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", 7);
+    Tree_t* dif_tree = Create_Derivated_Tree_Doc(tree_from_disk, "x", 0);
 
     // TreeNode_t* n_dif_tree = Higher_Order_Deriv(ROOT(tree_from_disk), "x", 2);
     // Graphic_Dump_Tree(n_dif_tree, "Tree after N deriv");

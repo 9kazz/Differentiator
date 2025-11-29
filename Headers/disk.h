@@ -20,7 +20,7 @@ TreeNode_t* Get_Equation (char** str);
 TreeNode_t* Get_Term     (char** str);
 TreeNode_t* Get_Power    (char** str);
 TreeNode_t* Get_Primary  (char** str);
-TreeNode_t* Get_Unary    (char** str);
+TreeNode_t* Get_Unary    (char** str, char* oper_str);
 TreeNode_t* Get_Variable (char** str, char* var_str);
 TreeNode_t* Get_Number   (char** str);
 
