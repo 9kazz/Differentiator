@@ -11,20 +11,17 @@
 \vspace{1cm}{\large Казунин Георгий\par}
 {\large Студент 1 курса ФРКТ МФТИ\par}
 \vfill
-{\large 21:25:20, Nov 30 2025 \par}
+{\large 21:55:05, Nov 30 2025 \par}
 \end{titlepage}
 
 \section{Найдем производную функции}
 \[
- f(x) = \sqrt{\sin\left(x\right)+1}
+ f(x) = \ln\left(x+3\right) \cdot \sin\left(x\right)
 \]
 
 Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как 
-$ \frac{d}{dx} f(x) =\frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+1}}$
+$ \frac{d}{dx} f(x) =\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right)$
 Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.
-\begin{equation}
-\frac{d}{dx} \left(1\right) = 0
-\end{equation}
 \begin{equation}
 \frac{d}{dx} \left(x\right) = 1
 \end{equation}
@@ -32,10 +29,19 @@ $ \frac{d}{dx} f(x) =\frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+
 \frac{d}{dx} \left(\sin\left(x\right)\right) = \cos\left(x\right)
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(\sin\left(x\right)+1\right) = \cos\left(x\right)
+\frac{d}{dx} \left(3\right) = 0
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(\sqrt{\sin\left(x\right)+1}\right) = \frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+1}}
+\frac{d}{dx} \left(x\right) = 1
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(x+3\right) = 1
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(\ln\left(x+3\right)\right) = \frac{1}{x+3}
+\end{equation}
+\begin{equation}
+\frac{d}{dx} \left(\ln\left(x+3\right) \cdot \sin\left(x\right)\right) = \frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right)
 \end{equation}
 \section{Вычислим значение производной в точке $x_{0}$}
 
@@ -43,12 +49,12 @@ $ \frac{d}{dx} f(x) =\frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+
 
 \[
 \frac{d}{dx} f(x) = 
-\frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+1}}, \text{ где }x_{0} = 0
+\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right), \text{ где }x_{0} = 0
 \]
 
 
 
-Значение производной в точке равно 0.5
+Значение производной в точке равно 1.09861
 \section{Разложим функцию в ряд Тейлора в окрестности точки $x_{0}$}
 
 Позволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.
@@ -56,7 +62,7 @@ $ \frac{d}{dx} f(x) =\frac{\cos\left(x\right)}{2 \cdot \sqrt{\sin\left(x\right)+
 
 \[
  f(x) = 
-1+0.5 \cdot x-0.125 \cdot {x}^{2}-0.0208333 \cdot {x}^{3}+0.00260417 \cdot {x}^{4}+0.000260417 \cdot {x}^{5} + o(x^{5}), 
+1.09861 \cdot x+0.333333 \cdot {x}^{2}-0.238658 \cdot {x}^{3}-0.0432099 \cdot {x}^{4}+0.0153279 \cdot {x}^{5} + o(x^{5}), 
 \text{ где } x_{0} = 0 
 \]
 \section{Построение графиков}

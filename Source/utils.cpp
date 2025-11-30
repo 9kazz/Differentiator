@@ -162,7 +162,12 @@ VarArr_t* Get_Var_Ptr(const char* var_name) {
     return NULL;   
 }
 
-int is_int(double num) {
+Bools is_int(double num)
+ {
     double int_part;
-    return modf(num, &int_part) == 0.0;
+
+    if ( Double_compare( modf(num, &int_part), 0 ) == EQUAL )
+        return TRUE;
+
+    return FALSE;
 }

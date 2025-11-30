@@ -1,1 +1,1 @@
-sqrt(sin(x)+1)
+ln(x+3)*sin(x)
