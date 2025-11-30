@@ -96,7 +96,7 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
     PRINTF_LOG("\nПозволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.\n\n");
 
     TreeNode_t* Taylor_tree = Taylor_Series_Expansion( ROOT(tree), var, point, TAYLOR_ORDER);
-fflush(Logfile); Graphic_Dump_Tree(Taylor_tree, "taylor");//TODO
+
     PRINTF_LOG("\n\\[\n f(%s) = \n", var);
     Dump_Node_to_LaTeX(Taylor_tree);
 
