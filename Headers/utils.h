@@ -18,6 +18,7 @@ double    Set_Var_Value        (const char* var_name, double new_value);
 double    Get_Var_Value        (const char* var_name);
 VarArr_t* Get_Var_Ptr          (const char* var_name);
 double    make_double          (int decim, int fract);
+int       is_int               (double num);
 
 #define SAFE_CALLOC(name, size_of_buf, el_type)                                                             \
     el_type* temp_##name = (el_type*) calloc(size_of_buf, sizeof(el_type));                                 \

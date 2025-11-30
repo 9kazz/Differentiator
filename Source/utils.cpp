@@ -184,3 +184,8 @@ double make_double(int decim, int fract) {
 
     return result;    
 }
+
+int is_int(double num) {
+    double int_part;
+    return modf(num, &int_part) == 0.0;
+}

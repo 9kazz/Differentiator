@@ -11,46 +11,28 @@
 \vspace{1cm}{\large Казунин Георгий\par}
 {\large Студент 1 курса ФРКТ МФТИ\par}
 \vfill
-{\large 19:37:08, Nov 30 2025 \par}
+{\large 20:46:15, Nov 30 2025 \par}
 \end{titlepage}
 
 \section{Найдем производную функции}
 \[
- f(x) = \sin\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right)
+ f(x) = \sin\left((0.7 \cdot x)\right)
 \]
 
 Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как 
-$ \frac{d}{dx} f(x) =\cos\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) \cdot (2 \cdot x+(-1 \cdot \sin\left((2 \cdot x)\right)) \cdot 2)$
+$ \frac{d}{dx} f(x) =\cos\left((0.7 \cdot x)\right) \cdot 0.7$
 Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.
 \begin{equation}
 \frac{d}{dx} \left(x\right) = 1
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(2\right) = 0
+\frac{d}{dx} \left(0.7\right) = 0
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left((2 \cdot x)\right) = 2
+\frac{d}{dx} \left((0.7 \cdot x)\right) = 0.7
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(\cos\left((2 \cdot x)\right)\right) = (-1 \cdot \sin\left((2 \cdot x)\right)) \cdot 2
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(3\right) = 0
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(x\right) = 1
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left({x}^{2}\right) = 2 \cdot x
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left({x}^{2}-3\right) = 2 \cdot x
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) = 2 \cdot x+(-1 \cdot \sin\left((2 \cdot x)\right)) \cdot 2
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(\sin\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right)\right) = \cos\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) \cdot (2 \cdot x+(-1 \cdot \sin\left((2 \cdot x)\right)) \cdot 2)
+\frac{d}{dx} \left(\sin\left((0.7 \cdot x)\right)\right) = \cos\left((0.7 \cdot x)\right) \cdot 0.7
 \end{equation}
 \section{Вычислим значение производной в точке $x_{0}$}
 
@@ -58,12 +40,12 @@ $ \frac{d}{dx} f(x) =\cos\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) \
 
 \[
 \frac{d}{dx} f(x) = 
-\cos\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) \cdot (2 \cdot x+(-1 \cdot \sin\left((2 \cdot x)\right)) \cdot 2), \text{ где }x_{0} = 0
+\cos\left((0.7 \cdot x)\right) \cdot 0.7, \text{ где }x_{0} = 0
 \]
 
 
 
-Значение производной в точке равно -0
+Значение производной в точке равно 0.7
 \section{Разложим функцию в ряд Тейлора в окрестности точки $x_{0}$}
 
 Позволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.
@@ -71,7 +53,7 @@ $ \frac{d}{dx} f(x) =\cos\left(({x}^{2}-3+\cos\left((2 \cdot x)\right))\right) \
 
 \[
  f(x) = 
--0.909297+\frac{0.832294}{2} \cdot {x}^{2}+\frac{4.25322}{24} \cdot {x}^{4} + o(x^{5}), 
+0.7 \cdot x+(-0.0571667 \cdot {x}^{3})+0.00140058 \cdot {x}^{5} + o(x^{5}), 
 \text{ где } x_{0} = 0 
 \]
 \section{Построение графиков}

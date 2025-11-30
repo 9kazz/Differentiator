@@ -32,11 +32,11 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, dou
 
     for (int der_num = 1; der_num <= order; der_num++) {
         result_tree = CTOR_ADD( result_tree,
-                                One_Series_Term(deriv_node, var, point, der_num) );
+        One_Series_Term(deriv_node, var, point, der_num) );
     }
 
     Bools fake_var = TRUE;
-    result_tree = Del_Neutral_Elem_OPT(result_tree, &fake_var);
+    result_tree    = Del_Neutral_Elem_OPT(result_tree, &fake_var);
 
     return result_tree;
 }
@@ -45,11 +45,19 @@ TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double poin
     assert(deriv_node);
     assert(var);
     assert( ! isnan(point));
+    
+    TreeNode_t* full_coef = NULL;
 
     double coef = Taylor_Coef(deriv_node, var, point, order);
     double fact = Factorial  (order);
-    
-    TreeNode_t* full_coef = CTOR_DIV( CTOR_CONST(coef), CTOR_CONST(fact) );
+
+    if (is_int(coef / fact)) {
+        full_coef = CTOR_CONST(coef / fact);
+    } else if (is_int(coef) && is_int(fact)) {
+        full_coef = CTOR_DIV( CTOR_CONST(coef), CTOR_CONST(fact) );
+    } else {
+        full_coef = CTOR_CONST(coef / fact);
+    }
 
     return CTOR_MUL( full_coef, 
                      CTOR_POW( CTOR_SUB( CTOR_VAR(var),
@@ -64,7 +72,7 @@ double Taylor_Coef(TreeNode_t* deriv_node, const char* var, double point, int or
 
     TreeNode_t* dif_tree = Higher_Order_Deriv(deriv_node, var, order);
 
-    double result = Calculate_Tree(dif_tree, var, point); // / Factorial(order);
+    double result = Calculate_Tree(dif_tree, var, point);
 
     Node_Dtor(dif_tree);
 

@@ -95,7 +95,8 @@ TreeNode_t* Get_General(char** str)
     assert(str);
     assert(*str);    
 
-printf("Gen: [%s]\n", *str);
+    ONDEBUG(printf("Gen: [%s]\n", *str);)
+
     TreeNode_t* result = Get_Equation(str); 
     
     if (**str != '$') 
@@ -111,8 +112,10 @@ printf("Gen: [%s]\n", *str);
 TreeNode_t* Get_Equation(char** str) 
 {
     assert(str);
-    assert(*str);    
-printf("Equ: %s\n", *str);
+    assert(*str);   
+
+    ONDEBUG(printf("Equ: %s\n", *str);)
+
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
@@ -138,7 +141,7 @@ printf("Equ: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-printf("Equ out: %s\n", *str);
+
     return result;
 }
 
@@ -146,7 +149,9 @@ TreeNode_t* Get_Term(char** str)
 {
     assert(str);
     assert(*str);
-printf("Ter: %s\n", *str);
+
+    ONDEBUG(printf("Ter: %s\n", *str);)
+
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
@@ -172,7 +177,7 @@ printf("Ter: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-printf("Ter out: %s\n", *str);
+
     return result;
 }
 
@@ -180,7 +185,9 @@ TreeNode_t* Get_Power(char** str)
 {
     assert(str);
     assert(*str);
-printf("Pow: %s\n", *str);
+
+    ONDEBUG(printf("Pow: %s\n", *str);)
+
     char* str_before = *str;
 
     TreeNode_t* result    = NULL;
@@ -202,21 +209,23 @@ printf("Pow: %s\n", *str);
         fprintf(stderr, "Get_Term: Sintax error\n");
         return NULL;
     }
-printf("Pow out: %s\n", *str);
+
     return result;
 }
 
 #define RETURN_WITH_FREE(value_to_return)   \
     result = (value_to_return);             \
     free(token);                            \
-    printf("Pri out: %s\n", *str);          \
+    ONDEBUG(printf("Pri out: %s\n", *str);) \
     return result;
     
 TreeNode_t* Get_Primary(char** str) 
 {
     assert(str);
     assert(*str);
-printf("Pri: %s\n", *str);
+
+    ONDEBUG(printf("Pri: %s\n", *str);)
+
     char* str_before = *str;
 
     TreeNode_t* result = NULL;
@@ -233,7 +242,9 @@ printf("Pri: %s\n", *str);
         }
 
         (*str)++ ;
-printf("Pri out: %s\n", *str);
+
+    ONDEBUG(printf("Pri out: %s\n", *str);)
+
         return result;
     }
 
@@ -252,7 +263,7 @@ printf("Pri out: %s\n", *str);
 
         if (cur_token_len >= MAX_TOKEN_LEN) 
         {
-            fprintf(stderr, "Get_Primary: token buffer overflow\n");
+            ONDEBUG(fprintf(stderr, "Get_Primary: token buffer overflow\n");)
             RETURN_WITH_FREE( NULL );
         }
 
@@ -273,10 +284,22 @@ TreeNode_t* Get_Unary(char** str, char* oper_str)
     assert(str);
     assert(*str);
     assert(oper_str);
-printf("Una: %s\n", *str); printf("una: [%s]\n", oper_str);
+
+    ONDEBUG(printf("Una: %s\n", *str); printf("una: [%s]\n", oper_str);)
+
     Operators   oper_code = OP_UNKNOWN;
+
+    (*str)++ ;
     TreeNode_t* left_son  = Get_Equation(str);
-    
+
+    if (**str != ')') 
+    {
+        fprintf(stderr, "Get_Unary: Sintax error. Not closed brackets\n");
+        return NULL;
+    }
+
+    (*str)++ ;
+
     for (size_t idx = 0; idx < OPER_COUNT; idx++) 
     {
         if (strcmp(oper_str, Oper_info_arr[idx].symbol) == 0)
@@ -289,7 +312,7 @@ printf("Una: %s\n", *str); printf("una: [%s]\n", oper_str);
     switch (oper_code)
     {
         case OP_UNKNOWN: 
-            fprintf(stderr, "Get_Unary: unknown oper\n");
+            ONDEBUG(fprintf(stderr, "Get_Unary: unknown oper\n");)
             return NULL; 
 
         case OP_SQRT:    return CTOR_SQRT(left_son);
@@ -317,7 +340,6 @@ printf("Una: %s\n", *str); printf("una: [%s]\n", oper_str);
             return NULL;
     }    
 
-printf("Una out: %s\n", *str);
     return NULL;
 }
 
@@ -326,7 +348,9 @@ TreeNode_t* Get_Variable(char** str, char* var_str)
     assert(str);
     assert(*str);
     assert(var_str);
-printf("Var: %s\n", *str);
+
+    ONDEBUG(printf("Var: %s\n", *str);)
+
     TreeNode_t* result  = NULL;
     size_t      len_var = strlen(var_str);
 
@@ -342,7 +366,6 @@ printf("Var: %s\n", *str);
     if ( ! result )
         fprintf(stderr, "Get_Variable: unknown variable\n");
 
-printf("Var out: %s\n", *str);
     return result;
 }
 
@@ -350,7 +373,9 @@ TreeNode_t* Get_Number(char** str)
 {
     assert(str);
     assert(*str);
-printf("Num: %s\n", *str);
+
+    ONDEBUG(printf("Num: %s\n", *str);)
+
     char* str_before = *str;
 
     int val_decim = 0;
@@ -380,7 +405,7 @@ printf("Num: %s\n", *str);
         fprintf(stderr, "Get_Number: Sintax error\n");
         return NULL;
     }
-printf("Num out: %s\n", *str);
+
     return CTOR_CONST( make_double(val_decim, val_fract) );
 }
 

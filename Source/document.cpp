@@ -124,6 +124,7 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
 
     fflush(Tex_Log);
     system("pdflatex LaTeX.tex");
+    system("pdflatex LaTeX.tex");
 
     Node_Dtor(Taylor_tree);
     free(point_name);
