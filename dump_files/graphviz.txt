@@ -3,8 +3,6 @@ digraph Tree {
 	node [shape = Mrecord, style = "filled",  fillcolor = red, color = darkred, width = 1, height = 1];
 	edge [color = "black"];
 
-	node_464 [label = " { type: VAR | val: 13 ('x') | ptr: 0x5040000001d0 | par: 0x504000000210 | {<left> 0 | <right> 0}}", rank = 2, fillcolor = "#ff83a0ff", color = "#a40e5eff"]
-	node_528 [label = " { type: OPER | val: COS | ptr: 0x504000000210 | par: (nil) | {<left> 0x5040000001d0 | <right> 0}}", rank = 1, fillcolor = "#C0FFC0", color = darkgreen]
-	node_528: <left> -> node_464 [dir = both]
+	node_5712 [label = " { type: NUM | val: 0 | ptr: 0x504000001650 | par: (nil) | {<left> 0 | <right> 0}}", rank = 1, fillcolor = "#C0C0FF", color = darkblue]
 
 }

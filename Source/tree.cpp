@@ -54,10 +54,10 @@ TreeNode_t* Node_Ctor(Data_Type type, TreeElem_t data, TreeNode_t* left_son, Tre
     PARENT(node) = NULL;
 
     if ( LEFT(node) )
-        PARENT( LEFT(node) )  = node;
+        PARENT(left_son)  = node;
 
     if ( RIGHT(node) )
-        PARENT( RIGHT(node) ) = node;
+        PARENT(right_son) = node;
 
     return node;
 }

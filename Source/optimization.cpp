@@ -25,12 +25,7 @@
         RIGHT(node) = NULL;          \
         *Tree_was_Changed = TRUE;
 
-#define DEL_USELESS_OPER(side)                                                    \
-        result_node = (side == SON_L) ? RIGHT(node) : LEFT(node);                 \
-        free( ( side == SON_L ) ? LEFT(node) : RIGHT(node) );                     \
-        ( ( side == SON_L ) ? RIGHT(node) : LEFT(node) )->parent = PARENT(node);  \
-        free(node);                                                               \
-        *Tree_was_Changed = TRUE;
+#define DEL_USELESS_OPER(side)  result_node = Del_Useless_Oper(node, side, Tree_was_Changed);
 
 
 TreeNode_t* Optimization_Func(TreeNode_t* node) {
@@ -52,6 +47,7 @@ TreeNode_t* Optimization_Func(TreeNode_t* node) {
 
 TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     assert(node);
+    assert(Tree_was_Changed);
 
     double new_num = 0;
 
@@ -84,6 +80,7 @@ TreeNode_t* Const_Folding_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
 
 TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     assert(node);
+    assert(Tree_was_Changed);
  
     double new_num = 0;
     TreeNode_t* returned_node = node;
@@ -126,7 +123,7 @@ TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
 
     case OP_DIV:
         if ( Compare_Son_with_Num(node, SON_R, 1, EQUAL) )  { DEL_USELESS_OPER(SON_R);  return result_node; }
-        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);     return result_node; }
+        if ( Compare_Son_with_Num(node, SON_L, 0, EQUAL) )  { CTOR_FOLDED_NODE(0);      return result_node; }
 
         break;
 
@@ -148,6 +145,32 @@ TreeNode_t* Del_Neutral_Elem_OPT(TreeNode_t* node, Bools* Tree_was_Changed) {
     }
 
     return result_node;
+}
+
+TreeNode_t* Del_Useless_Oper(TreeNode_t* node, NodeSon son, Bools* Tree_was_Changed) {
+    assert(node);
+    assert(Tree_was_Changed);
+
+    TreeNode_t* result       = NULL;
+    TreeNode_t* node_to_del  = NULL;
+    TreeNode_t* node_to_safe = NULL;
+
+    if (son == SON_L) {
+        node_to_del  = LEFT(node);
+        node_to_safe = RIGHT(node);
+
+    } else {
+        node_to_del  = LEFT(node);
+        node_to_safe = RIGHT(node);
+    }
+
+    result = RIGHT(node);
+    free( node_to_del );
+    PARENT( node_to_safe ) = PARENT(node);
+    free(node);
+    *Tree_was_Changed = TRUE;
+
+    return result;
 }
 
 #undef CTOR_CONST

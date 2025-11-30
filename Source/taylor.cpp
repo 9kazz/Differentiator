@@ -35,7 +35,8 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, dou
                                 One_Series_Term(deriv_node, var, point, der_num) );
     }
 
-    // result_tree = Del_Neutral_Elem_OPT(result_tree, NULL);
+    // Bools fake_var = TRUE;
+    // result_tree = Del_Neutral_Elem_OPT(result_tree, &fake_var);
     result_tree = Optimization_Func(result_tree);
 
     return result_tree;
@@ -47,14 +48,16 @@ TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double poin
     assert( ! isnan(point));
 
     double coef = Taylor_Coef(deriv_node, var, point, order);
-    double fact = Factorial(order);
-
+    double fact = Factorial  (order);
+    printf("coef: %lg | fact: %lg\n", coef, fact);
     TreeNode_t* full_coef = CTOR_DIV( CTOR_CONST(coef), CTOR_CONST(fact) );
-
-    return CTOR_MUL( full_coef, 
+//TODO
+    TreeNode_t* result = CTOR_MUL( full_coef, 
                      CTOR_POW( CTOR_SUB( CTOR_VAR(var),
                                          CTOR_CONST(point) ),
                                CTOR_CONST(order) ) );
+
+    return result;
 }
 
 double Taylor_Coef(TreeNode_t* deriv_node, const char* var, double point, int order) {
@@ -65,7 +68,8 @@ double Taylor_Coef(TreeNode_t* deriv_node, const char* var, double point, int or
     TreeNode_t* dif_tree = Higher_Order_Deriv(deriv_node, var, order);
 
     double result = Calculate_Tree(dif_tree, var, point); // / Factorial(order);
-
+    Graphic_Dump_Tree(dif_tree, "aaaaaaaa"); 
+    fflush(Logfile);
     Node_Dtor(dif_tree);
 
     return result;
