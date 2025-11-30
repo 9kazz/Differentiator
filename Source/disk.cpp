@@ -248,16 +248,13 @@ TreeNode_t* Get_Primary(char** str)
         return result;
     }
 
-    if ( ! isalpha(**str) )
-        return Get_Number(str);
-
     const int MAX_TOKEN_LEN = 64;
     SAFE_CALLOC(token, MAX_TOKEN_LEN, char)
 
     size_t cur_token_len = 0;
 
-    while ( isalpha(**str) || isdigit(**str) ||
-            **str == '_'   || **str == '{'   ||  **str == '}' )
+    while ( isalpha(**str) || isdigit(**str) ||  **str == '.' ||
+            **str == '_'   || **str == '{'   ||  **str == '}'  )
     {
         token[cur_token_len++] = **str;
 
@@ -270,6 +267,11 @@ TreeNode_t* Get_Primary(char** str)
         (*str)++ ;
     }
 
+    if ( ! isalpha(*token) )
+    {
+        RETURN_WITH_FREE( Get_Number(str, token) );
+    }
+    
     if (**str == '(') 
     {
         RETURN_WITH_FREE( Get_Unary(str, token) );
@@ -369,44 +371,16 @@ TreeNode_t* Get_Variable(char** str, char* var_str)
     return result;
 }
 
-TreeNode_t* Get_Number(char** str)
+TreeNode_t* Get_Number(char** str, char* num_str)
 {
     assert(str);
     assert(*str);
 
     ONDEBUG(printf("Num: %s\n", *str);)
 
-    char* str_before = *str;
+    double num = strtod(num_str, NULL);
 
-    int val_decim = 0;
-    int val_fract = 0;
-
-    for (int is_fract_part = 0;  '0' <= **str && **str <= '9' || **str == '.';  (*str)++) 
-    {
-        if (**str == '.') 
-        {
-            if (is_fract_part == 1) 
-            {
-                fprintf(stderr, "Get_Number: Sintax error. More than one dots in number.\n");
-                return NULL;
-            }
-
-            is_fract_part = 1;
-            continue;
-        }
-        
-        if (is_fract_part) 
-            val_fract = val_fract * 10 + (**str - '0');
-        else
-            val_decim = val_decim * 10 + (**str - '0');
-    }
-
-    if (str_before == *str) {
-        fprintf(stderr, "Get_Number: Sintax error\n");
-        return NULL;
-    }
-
-    return CTOR_CONST( make_double(val_decim, val_fract) );
+    return CTOR_CONST(num);
 }
 
 Operators Identify_Oper(char* oper_str) {

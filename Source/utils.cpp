@@ -162,29 +162,6 @@ VarArr_t* Get_Var_Ptr(const char* var_name) {
     return NULL;   
 }
 
-double make_double(int decim, int fract) {
-    
-    if (decim < 0) {
-        fprintf(stderr, "make_double: decimal part is negative\n");
-        decim = -decim;
-    }
-
-    if (fract < 0) {
-        fprintf(stderr, "make_double: fractional part is negative\n");
-        fract = -fract;
-    }
-
-    double result = fract;
-
-    while(result >= 1) {
-        result /= 10;
-    }
-
-    result += decim;
-
-    return result;    
-}
-
 int is_int(double num) {
     double int_part;
     return modf(num, &int_part) == 0.0;

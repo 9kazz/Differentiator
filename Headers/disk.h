@@ -22,7 +22,7 @@ TreeNode_t* Get_Power    (char** str);
 TreeNode_t* Get_Primary  (char** str);
 TreeNode_t* Get_Unary    (char** str, char* oper_str);
 TreeNode_t* Get_Variable (char** str, char* var_str);
-TreeNode_t* Get_Number   (char** str);
+TreeNode_t* Get_Number   (char** str, char* num_str);
 
 Operators   Identify_Oper(char* str);
 
