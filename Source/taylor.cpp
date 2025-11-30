@@ -28,11 +28,22 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, dou
     assert(var);
     assert( ! isnan(point));
 
+    Bools is_neg = FALSE;
+
+    TreeNode_t* new_term    = NULL;
     TreeNode_t* result_tree = CTOR_CONST( Calculate_Tree(deriv_node, var, point) );
 
-    for (int der_num = 1; der_num <= order; der_num++) {
-        result_tree = CTOR_ADD( result_tree,
-        One_Series_Term(deriv_node, var, point, der_num) );
+    for (int der_num = 1; der_num <= order; der_num++)
+    {
+        new_term = One_Series_Term(deriv_node, var, point, der_num, &is_neg);
+
+        if (is_neg) {
+            result_tree = CTOR_SUB(result_tree, new_term);    
+            is_neg = FALSE;
+            continue;
+        }
+
+        result_tree = CTOR_ADD(result_tree, new_term);
     }
 
     Bools fake_var = TRUE;
@@ -41,7 +52,7 @@ TreeNode_t* Taylor_Series_Expansion(TreeNode_t* deriv_node, const char* var, dou
     return result_tree;
 }
 
-TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double point, int order) {
+TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double point, int order, Bools* is_neg) {
     assert(deriv_node);
     assert(var);
     assert( ! isnan(point));
@@ -51,6 +62,11 @@ TreeNode_t* One_Series_Term(TreeNode_t* deriv_node, const char* var, double poin
     double coef = Taylor_Coef(deriv_node, var, point, order);
     double fact = Factorial  (order);
 
+    if (Double_compare(coef / fact, 0) == LESS) {
+        coef *= -1;
+        *is_neg = TRUE;
+    }
+        
     if (is_int(coef / fact)) {
         full_coef = CTOR_CONST(coef / fact);
     } else if (is_int(coef) && is_int(fact)) {

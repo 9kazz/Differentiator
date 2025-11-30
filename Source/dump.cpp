@@ -226,13 +226,13 @@ TreeErr_t Dump_Dif_Process_to_LaTeX(TreeNode_t* func_node, TreeNode_t* dif_node,
 #define PRINT_BIN_OPER(symbol)          \
     Put_Brackets_If_Need(node, OPEN);   \
     Dump_Node_to_LaTeX( LEFT(node)  );  \
-    PRINTF_LOG(symbol);           \
+    PRINTF_LOG(symbol);                 \
     Dump_Node_to_LaTeX( RIGHT(node) );  \
     Put_Brackets_If_Need(node, CLOSE);  
 
 #define PRINT_UNARY_OPER(symbol)        \
-    PRINTF_LOG(symbol);           \
-    PRINTF_LOG("\\left(");        \
+    PRINTF_LOG(symbol);                 \
+    PRINTF_LOG("\\left(");              \
     Dump_Node_to_LaTeX( LEFT(node)  );  \
     PRINTF_LOG("\\right)");
 
@@ -279,7 +279,12 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
             PRINTF_LOG("}");
             break;
 
-        case OP_SQRT:  PRINT_UNARY_OPER("\\sqrt");      break;
+        case OP_SQRT: 
+            PRINTF_LOG("\\sqrt{");                            
+            Dump_Node_to_LaTeX( LEFT(node) );  
+            PRINTF_LOG("}");
+            break;
+
 
         case OP_SIN:   PRINT_UNARY_OPER("\\sin");       break;
         case OP_COS:   PRINT_UNARY_OPER("\\cos");       break;
@@ -341,7 +346,10 @@ Bools If_need_Brackets(TreeNode_t* node) {
     if ( TYPE(node) != TYPE_OPER )
         return FALSE;
 
-       if ( D_OPER( PARENT(node) ) == OP_DIV)
+    if ( D_OPER( PARENT(node) ) == OP_DIV)
+        return FALSE;
+
+    if ( PRIO( PARENT(node) ) == PRIO_THREE )
         return FALSE;
 
     if ( D_OPER(node) == OP_MUL && 

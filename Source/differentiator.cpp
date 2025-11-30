@@ -81,7 +81,7 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node, const char* var, Print_mode mode
 
     switch ( D_OPER(node) )
     {
-    case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
+    case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV: case OP_SQRT:
         return Arifmetic_Derivate(node, var, mode);
 
     case OP_SIN: case OP_COS: case OP_TAN: case OP_COT:

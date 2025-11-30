@@ -21,7 +21,6 @@ FILE* Tex_Log = fopen("LaTeX.tex",   "w");
 
 void Logfile_close(void) {
     fclose(Logfile);
-    fclose(Tex_Log);
 }
 
 int main() {

@@ -106,7 +106,7 @@ Bools Is_type_num(TreeNode_t* node, NodeSon son) {
 
 Compare Double_compare(double num_1, double num_2) {
 
-    const double EPSILON = 1e-10;
+    const double EPSILON = 1e-6;
     double delta = num_1 - num_2;
 
     if (delta > EPSILON)
