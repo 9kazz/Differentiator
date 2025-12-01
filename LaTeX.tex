@@ -11,16 +11,16 @@
 \vspace{1cm}{\large Казунин Георгий\par}
 {\large Студент 1 курса ФРКТ МФТИ\par}
 \vfill
-{\large 21:55:05, Nov 30 2025 \par}
+{\large 23:44:00, Dec  1 2025 \par}
 \end{titlepage}
 
 \section{Найдем производную функции}
 \[
- f(x) = \ln\left(x+3\right) \cdot \sin\left(x\right)
+ f(x) = 5 \cdot \sin\left(x\right)
 \]
 
 Внимательный читатель сразу заметит, что производная данной функции есть ни что иное, как 
-$ \frac{d}{dx} f(x) =\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right)$
+$ \frac{d}{dx} f(x) =5 \cdot \cos\left(x\right)$
 Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.
 \begin{equation}
 \frac{d}{dx} \left(x\right) = 1
@@ -29,19 +29,10 @@ $ \frac{d}{dx} f(x) =\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) 
 \frac{d}{dx} \left(\sin\left(x\right)\right) = \cos\left(x\right)
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(3\right) = 0
+\frac{d}{dx} \left(5\right) = 0
 \end{equation}
 \begin{equation}
-\frac{d}{dx} \left(x\right) = 1
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(x+3\right) = 1
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(\ln\left(x+3\right)\right) = \frac{1}{x+3}
-\end{equation}
-\begin{equation}
-\frac{d}{dx} \left(\ln\left(x+3\right) \cdot \sin\left(x\right)\right) = \frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right)
+\frac{d}{dx} \left(5 \cdot \sin\left(x\right)\right) = 5 \cdot \cos\left(x\right)
 \end{equation}
 \section{Вычислим значение производной в точке $x_{0}$}
 
@@ -49,12 +40,12 @@ $ \frac{d}{dx} f(x) =\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) 
 
 \[
 \frac{d}{dx} f(x) = 
-\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) \cdot \cos\left(x\right), \text{ где }x_{0} = 0
+5 \cdot \cos\left(x\right), \text{ где }x_{0} = 3
 \]
 
 
 
-Значение производной в точке равно 1.09861
+Значение производной в точке равно -4.94996
 \section{Разложим функцию в ряд Тейлора в окрестности точки $x_{0}$}
 
 Позволим себе вольность опустить долгие математические выкладки, и сразу перейдем к сути.
@@ -62,8 +53,8 @@ $ \frac{d}{dx} f(x) =\frac{1}{x+3} \cdot \sin\left(x\right)+\ln\left(x+3\right) 
 
 \[
  f(x) = 
-1.09861 \cdot x+0.333333 \cdot {x}^{2}-0.238658 \cdot {x}^{3}-0.0432099 \cdot {x}^{4}+0.0153279 \cdot {x}^{5} + o(x^{5}), 
-\text{ где } x_{0} = 0 
+0.7056-4.94996 \cdot (x-3)-0.3528 \cdot {(x-3)}^{2}+0.824994 \cdot {(x-3)}^{3}+0.0294 \cdot {(x-3)}^{4}-0.0412497 \cdot {(x-3)}^{5} + o((x - 3)^{5}), 
+\text{ где } x_{0} = 3
 \]
 \section{Построение графиков}
 

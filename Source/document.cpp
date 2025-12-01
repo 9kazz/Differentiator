@@ -37,7 +37,7 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
     assert( ! isnan(point));
     
     const int    TAYLOR_ORDER = 5;
-    const double RANGE        = 5;
+    const double RANGE        = 3;
 
     const char* postfix = "_{0}";
     SAFE_CALLOC(point_name, strlen(var) + strlen(postfix) + 1, char);

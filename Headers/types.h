@@ -76,7 +76,8 @@ enum Print_mode {
 enum OperPrio {
     PRIO_ONE   = 1,
     PRIO_TWO   = 2,
-    PRIO_THREE = 3
+    PRIO_THREE = 3,
+    PRIO_FOUR  = 4
 };
 
 union  NodeData_t;

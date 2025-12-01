@@ -18,21 +18,21 @@ OperArr_t Oper_info_arr[OPER_COUNT] = {
     ONE_OPER_INFO(LOG, log,     PRIO_THREE),
     ONE_OPER_INFO(POW, ^,       PRIO_THREE),
 
-    ONE_OPER_INFO(SQRT, sqrt,   PRIO_THREE),
-    ONE_OPER_INFO(SIN,  sin,    PRIO_THREE),
-    ONE_OPER_INFO(COS,  cos,    PRIO_THREE),
-    ONE_OPER_INFO(TAN,  tan,    PRIO_THREE),
-    ONE_OPER_INFO(COT,  cot,    PRIO_THREE),
-    ONE_OPER_INFO(ASIN, arcsin, PRIO_THREE),
-    ONE_OPER_INFO(ACOS, arccos, PRIO_THREE),
-    ONE_OPER_INFO(ATAN, arctan, PRIO_THREE),
-    ONE_OPER_INFO(ACOT, arccot, PRIO_THREE),
-    ONE_OPER_INFO(SINH, sh,     PRIO_THREE),
-    ONE_OPER_INFO(COSH, ch,     PRIO_THREE),
-    ONE_OPER_INFO(ASIN, th,     PRIO_THREE),
-    ONE_OPER_INFO(COTH, cth,    PRIO_THREE),
-    ONE_OPER_INFO(EXP,  exp,    PRIO_THREE),
-    ONE_OPER_INFO(LN,   ln,     PRIO_THREE)
+    ONE_OPER_INFO(SQRT, sqrt,   PRIO_FOUR),
+    ONE_OPER_INFO(SIN,  sin,    PRIO_FOUR),
+    ONE_OPER_INFO(COS,  cos,    PRIO_FOUR),
+    ONE_OPER_INFO(TAN,  tan,    PRIO_FOUR),
+    ONE_OPER_INFO(COT,  cot,    PRIO_FOUR),
+    ONE_OPER_INFO(ASIN, arcsin, PRIO_FOUR),
+    ONE_OPER_INFO(ACOS, arccos, PRIO_FOUR),
+    ONE_OPER_INFO(ATAN, arctan, PRIO_FOUR),
+    ONE_OPER_INFO(ACOT, arccot, PRIO_FOUR),
+    ONE_OPER_INFO(SINH, sh,     PRIO_FOUR),
+    ONE_OPER_INFO(COSH, ch,     PRIO_FOUR),
+    ONE_OPER_INFO(ASIN, th,     PRIO_FOUR),
+    ONE_OPER_INFO(COTH, cth,    PRIO_FOUR),
+    ONE_OPER_INFO(EXP,  exp,    PRIO_FOUR),
+    ONE_OPER_INFO(LN,   ln,     PRIO_FOUR)
 };
 
 VarArr_t Var_info_arr[VAR_COUNT] = {

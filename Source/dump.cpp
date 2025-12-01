@@ -302,7 +302,8 @@ TreeErr_t Dump_Node_to_LaTeX(TreeNode_t* node) {
         case OP_COTH:  PRINT_UNARY_OPER("\\coth");      break;
 
         case OP_EXP:   
-            PRINT_UNARY_OPER("e^{"); 
+            PRINTF_LOG("e^{");                         
+            Dump_Node_to_LaTeX( LEFT(node)  );
             PRINTF_LOG("}");
             break;
 
@@ -349,7 +350,7 @@ Bools If_need_Brackets(TreeNode_t* node) {
     if ( D_OPER( PARENT(node) ) == OP_DIV)
         return FALSE;
 
-    if ( PRIO( PARENT(node) ) == PRIO_THREE )
+    if ( PRIO( PARENT(node) ) == PRIO_FOUR )
         return FALSE;
 
     if ( D_OPER(node) == OP_MUL && 
