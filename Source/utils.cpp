@@ -13,27 +13,16 @@
 #include "verify.h"
 #include "dump.h"
 
-int skip_space(char* buffer, size_t size_of_buf, size_t cur_idx) {
-    assert(buffer);
-
-    if ( ! buffer ) {
-        fprintf(stderr, "skip_space: NULL pointer to Stream file\n");
-        return -1;
-    }
-
-    if (cur_idx >= size_of_buf) {
-        fprintf(stderr, "skip_space: cur_idx out of bufferfile\n");
-        return -1;
-    }
-
-    size_t idx = cur_idx;
+int skip_space(char** str) {
+    assert(str);
+    assert(*str);
+    
     int count_of_space = 0;
 
-    while( idx < size_of_buf &&
-           isspace(buffer[idx]) ) 
+    while( isspace(**str) ) 
     {
         count_of_space++ ;
-        idx++ ;
+        (*str)++ ;
     }
 
     return count_of_space;

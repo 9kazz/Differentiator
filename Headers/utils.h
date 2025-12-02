@@ -9,7 +9,7 @@ enum util_constants {
     END_WITH_SUC = 1
 };
 
-int       skip_space           (char* buffer, size_t size_of_buf, size_t cur_idx);
+int       skip_space           (char** str);
 ArgsCount Is_unary_oper        (Operators oper_code);
 Bools     Compare_Son_with_Num (TreeNode_t* node, NodeSon son, double value, Compare relation);
 Bools     Is_type_num          (TreeNode_t* node, NodeSon son);
