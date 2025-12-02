@@ -97,7 +97,9 @@ TreeNode_t* Get_General(char** str)
 
     ONDEBUG(printf("Gen: [%s]\n", *str);)
 
+    skip_space(str);
     TreeNode_t* result = Get_Equation(str); 
+    skip_space(str);
     
     if (**str != '$') 
     {
@@ -120,15 +122,19 @@ TreeNode_t* Get_Equation(char** str)
 
     TreeNode_t* result    = NULL;
     TreeNode_t* right_son = NULL;
-      
+    
+    skip_space(str);
     result = Get_Term(str);
+    skip_space(str);
 
     while(**str == '+' || **str == '-') 
     {
         int oper = **str;
         (*str)++ ;
 
+        skip_space(str);
         TreeNode_t* right_son = Get_Term(str);
+        skip_space(str);
 
         if (oper == '+')  
             result = CTOR_ADD(result, right_son);
@@ -156,15 +162,19 @@ TreeNode_t* Get_Term(char** str)
 
     TreeNode_t* result    = NULL;
     TreeNode_t* right_son = NULL;
-      
+    
+    skip_space(str);
     result = Get_Power(str);
+    skip_space(str);
 
     while(**str == '*' || **str == '/') 
     {
         int oper = **str;
         (*str)++ ;
 
+        skip_space(str);
         right_son = Get_Power(str);
+        skip_space(str);
 
         if (oper == '*')  
             result = CTOR_MUL(result, right_son);
@@ -193,13 +203,17 @@ TreeNode_t* Get_Power(char** str)
     TreeNode_t* result    = NULL;
     TreeNode_t* right_son = NULL;
       
+    skip_space(str);
     result = Get_Primary(str);
+    skip_space(str);
 
     if (**str == '^') 
     {
         (*str)++ ;
 
+        skip_space(str);
         right_son = Get_Primary(str);
+        skip_space(str);
 
         result = CTOR_POW(result, right_son);
     }
@@ -230,10 +244,14 @@ TreeNode_t* Get_Primary(char** str)
 
     TreeNode_t* result = NULL;
 
+    skip_space(str);
     if (**str == '(')
     {
         (*str)++ ;
+
+        skip_space(str);
         result = Get_Equation(str);
+        skip_space(str);
 
         if (**str != ')') 
         {
@@ -243,7 +261,7 @@ TreeNode_t* Get_Primary(char** str)
 
         (*str)++ ;
 
-    ONDEBUG(printf("Pri out: %s\n", *str);)
+        ONDEBUG(printf("Pri out: %s\n", *str);)
 
         return result;
     }
@@ -266,6 +284,8 @@ TreeNode_t* Get_Primary(char** str)
 
         (*str)++ ;
     }
+
+    skip_space(str);
 
     if ( ! isalpha(*token) )
     {
@@ -292,7 +312,10 @@ TreeNode_t* Get_Unary(char** str, char* oper_str)
     Operators   oper_code = OP_UNKNOWN;
 
     (*str)++ ;
+
+    skip_space(str);
     TreeNode_t* left_son  = Get_Equation(str);
+    skip_space(str);
 
     if (**str != ')') 
     {
