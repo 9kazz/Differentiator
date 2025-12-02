@@ -31,13 +31,12 @@
 
 #define PRINTF_LOG(format, ...)  fprintf(Tex_Log, format, ##__VA_ARGS__);
 
-Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
+Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point, double range_x, double range_y) {
     assert(tree);
     assert(var);
     assert( ! isnan(point));
     
-    const int    TAYLOR_ORDER = 5;
-    const double RANGE        = 3;
+    const int TAYLOR_ORDER = 5;
 
     const char* postfix = "_{0}";
     SAFE_CALLOC(point_name, strlen(var) + strlen(postfix) + 1, char);
@@ -70,7 +69,6 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
     PRINTF_LOG("\nВнимательный читатель сразу заметит, что производная данной функции есть ни что иное, как \n$ \\frac{d}{d%s} f(%s) =", var, var);
     TreeNode_t* temp_dif_tree = Derivation_func(ROOT(tree), var, NOT_PRINT);
     Dump_Node_to_LaTeX(temp_dif_tree);
-    Node_Dtor(temp_dif_tree);
     PRINTF_LOG("$\n");
 
     PRINTF_LOG("Однако, для людей, неуверенно владеющих основами математического анализа, приведем подробное решение.\n");
@@ -97,13 +95,13 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
 
     TreeNode_t* Taylor_tree = Taylor_Series_Expansion( ROOT(tree), var, point, TAYLOR_ORDER);
 
-    PRINTF_LOG("\n\\[\n f(%s) = \n", var);
+    PRINTF_LOG("\n$\n f(%s) = \n", var);
     Dump_Node_to_LaTeX(Taylor_tree);
 
     if ( Double_compare(point, 0) == EQUAL ) {
-        PRINTF_LOG(" + o(%s^{%d}), \n\\text{ где } %s = %lg \n\\]\n", var, TAYLOR_ORDER, point_name, point);
+        PRINTF_LOG(" + o(%s^{%d}), \n\\text{ где } %s = %lg \n$\n", var, TAYLOR_ORDER, point_name, point);
     } else {
-        PRINTF_LOG(" + o((%s - %lg)^{%d}), \n\\text{ где } %s = %lg\n\\]\n", var, point, TAYLOR_ORDER, point_name, point);
+        PRINTF_LOG(" + o((%s - %lg)^{%d}), \n\\text{ где } %s = %lg\n$\n", var, point, TAYLOR_ORDER, point_name, point);
     }
 
     //------------------------------------------------------------------------------------------------------------------------------------------
@@ -116,16 +114,37 @@ Tree_t* Create_Derivated_Tree_Doc(Tree_t* tree, const char* var, double point) {
                "чтобы лучше усвоить данный навык и ощутить всю мощь развитого в этой статье математического аппарата.\n");
 
     PRINTF_LOG("\\begin{figure}\n\t\\centering\n\t\\includegraphics[width=1\\textwidth]{dump_files/plot_image.png}\n\t\\caption{График функции и ее производной}\n\t\\end{figure}");            
-    Create_Plot_Func_and_Deriv(ROOT(tree), ROOT(Derivated_tree), Taylor_tree, var, point, RANGE);
+    Create_Plot_Func_and_Deriv(ROOT(tree), ROOT(Derivated_tree), Taylor_tree, var, point, range_x, range_y);
 
     //------------------------------------------------------------------------------------------------------------------------------------------
+
+    PRINTF_LOG("\n\n\\section{Итоговый ответ}\n");
+
+    PRINTF_LOG("\\[")
+    Dump_Node_to_LaTeX( ROOT(tree) );
+    PRINTF_LOG("\\]\n");
+
+    PRINTF_LOG("\n\nПроизводная:\n$")
+    Dump_Node_to_LaTeX(temp_dif_tree);
+    PRINTF_LOG("$\n");
+
+    PRINTF_LOG("\nРазложение в ряд:\n$")
+    PRINTF_LOG("\nf(%s) = \n", var);
+    Dump_Node_to_LaTeX(Taylor_tree);
+
+    if ( Double_compare(point, 0) == EQUAL ) {
+        PRINTF_LOG(" + o(%s^{%d}), \n\\text{ где } %s = %lg \n$\n", var, TAYLOR_ORDER, point_name, point);
+    } else {
+        PRINTF_LOG(" + o((%s - %lg)^{%d}), \n\\text{ где } %s = %lg\n$\n", var, point, TAYLOR_ORDER, point_name, point);
+    }
 
     PRINTF_LOG("\n\\end{document}\n");    
 
     fclose(Tex_Log);
     system("pdflatex LaTeX.tex");
 
-
+    
+    Node_Dtor(temp_dif_tree);
     Node_Dtor(Taylor_tree);
     free(point_name);
 

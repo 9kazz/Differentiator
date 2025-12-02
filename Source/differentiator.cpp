@@ -112,6 +112,7 @@ TreeNode_t* Derivate_Operator(TreeNode_t* node, const char* var, Print_mode mode
 
 TreeNode_t* Arifmetic_Derivate(TreeNode_t* node, const char* var, Print_mode mode) {
     assert(node);
+    assert(var);
 
     switch ( D_OPER(node) )
     {
